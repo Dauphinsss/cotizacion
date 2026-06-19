@@ -1,11 +1,1680 @@
 ---
-import Welcome from '../components/Welcome.astro';
+import { Icon } from 'astro-icon/components';
 import Layout from '../layouts/Layout.astro';
 
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// ───────── Datos editables ─────────
+const propuesta = {
+	ref: 'PWI-2026-001',
+	para: 'BUKELE',
+	fecha: '18 de junio de 2026',
+	validez: '30 días',
+	entrega: '2 – 3 meses',
+};
+
+const autores = [
+	{
+		nombre: 'Marcos Velásquez Vela',
+		correo: 'marcosvelasquezvela123@gmail.com',
+		wa: '59172776768',
+		waLabel: '+591 72776768',
+		github: 'dauphinsss',
+		githubUrl: 'https://github.com/dauphinsss',
+		avatar: 'https://github.com/dauphinsss.png',
+	},
+	{
+		nombre: 'Leonardo Jorge Garnica Salazar',
+		correo: 'leo123leonardo907@gmail.com',
+		wa: '59160350420',
+		waLabel: '+591 60350420',
+		github: 'Leo-garnica',
+		githubUrl: 'https://github.com/Leo-garnica',
+		avatar: 'https://github.com/Leo-garnica.png',
+	},
+];
+
+const incluye = [
+	{
+		icon: 'lucide:layout-dashboard',
+		t: 'Sitio público profesional',
+		d: 'Página principal, catálogo de proyectos y una página individual por cada edificio con fotos, videos, brochures y planos.',
+	},
+	{
+		icon: 'lucide:settings-2',
+		t: 'Panel administrativo privado',
+		d: 'La empresa agrega, edita o elimina proyectos, sube material y actualiza la disponibilidad de departamentos sin depender de nadie.',
+	},
+	{
+		icon: 'lucide:users',
+		t: 'Captación y contactos',
+		d: 'Formularios de contacto, solicitud de citas y registro de clientes interesados por cada proyecto, exportables a Excel.',
+	},
+	{
+		icon: 'lucide:trending-up',
+		t: 'Difusión y medición',
+		d: 'Integración con WhatsApp y redes sociales, optimización básica para Google y medición de visitas y resultados.',
+	},
+];
+
+const funciones = [
+	{ icon: 'lucide:smartphone', t: 'Página web adaptable a celular y computadora' },
+	{ icon: 'lucide:building-2', t: 'Catálogo de proyectos inmobiliarios' },
+	{ icon: 'lucide:file-text', t: 'Página individual por proyecto' },
+	{ icon: 'lucide:image', t: 'Fotos, videos, brochures y planos' },
+	{ icon: 'lucide:circle-dot', t: 'Estado: disponible, reservado o vendido' },
+	{ icon: 'lucide:lock', t: 'Panel administrativo privado' },
+	{ icon: 'lucide:user-plus', t: 'Registro de clientes interesados' },
+	{ icon: 'lucide:file-spreadsheet', t: 'Exportación de datos a Excel' },
+	{ icon: 'lucide:calendar-check', t: 'Solicitud de citas' },
+	{ icon: 'lucide:message-circle', t: 'Integración con WhatsApp y redes' },
+	{ icon: 'lucide:search', t: 'Optimización básica para Google' },
+	{ icon: 'lucide:bar-chart-3', t: 'Medición de visitas y resultados' },
+];
+
+const fases = [
+	{ n: '01', t: 'Diseño y estructura', d: 'Definición visual y arquitectura de la plataforma.', dur: '~2 sem' },
+	{ n: '02', t: 'Página pública', d: 'Desarrollo del sitio que verán los clientes.', dur: '~3 sem' },
+	{ n: '03', t: 'Panel administrativo', d: 'Gestión de proyectos, material y disponibilidad.', dur: '~3 sem' },
+	{ n: '04', t: 'Integraciones', d: 'Formularios, clientes, exportación a Excel y métricas.', dur: '~2 sem' },
+	{ n: '05', t: 'Publicación', d: 'Pruebas, puesta en línea y capacitación del equipo.', dur: '~1 sem' },
+];
+
+const pagos = [
+	{ pct: '50%', monto: '750', cuando: 'Al iniciar el proyecto' },
+	{ pct: '30%', monto: '450', cuando: 'Con los módulos principales funcionando' },
+	{ pct: '20%', monto: '300', cuando: 'Antes de la publicación oficial' },
+];
+
+const soporteSi = [
+	'Hosting de la plataforma incluido',
+	'Corrección de errores menores',
+	'Asistencia técnica y revisión',
+	'Apoyo en el uso del panel',
+];
+const soporteNo = [
+	'Nuevas funcionalidades grandes',
+	'Rediseños completos',
+	'Renovación anual del dominio*',
+	'Servicios externos de terceros',
+];
 ---
 
 <Layout>
-	<Welcome />
+	<div class="page">
+		<!-- ══════════ MEMBRETE ══════════ -->
+		<div class="letterhead hero-anim">
+			<div class="lh-cell">
+				<span class="lh-k">Propuesta N.º</span>
+				<span class="lh-v">{propuesta.ref}</span>
+			</div>
+			<div class="lh-cell">
+				<span class="lh-k">Preparado para</span>
+				<span class="lh-v">{propuesta.para}</span>
+			</div>
+			<div class="lh-cell">
+				<span class="lh-k">Fecha</span>
+				<span class="lh-v">{propuesta.fecha}</span>
+			</div>
+			<div class="lh-cell">
+				<span class="lh-k">Validez</span>
+				<span class="lh-v">{propuesta.validez}</span>
+			</div>
+		</div>
+
+		<!-- ══════════ HERO ══════════ -->
+		<header class="hero">
+			<div class="hero-grid">
+				<div class="hero-main">
+					<span class="eyebrow hero-anim">Propuesta&nbsp;·&nbsp;2026</span>
+					<h1 class="hero-title">
+						<span class="hero-anim line">Plataforma&nbsp;Web</span>
+						<em class="hero-anim line shimmer">Inmobiliaria</em>
+					</h1>
+					<p class="hero-sub hero-anim">
+						Una solución completa para mostrar proyectos, captar clientes y administrar
+						disponibilidad. Profesional en computadora y celular.
+					</p>
+					<div class="hero-cta no-print hero-anim">
+						<a class="btn btn-primary magnetic" href="#inversion">Ver inversión</a>
+						<a class="btn btn-ghost magnetic" href="#contacto">Contactar</a>
+					</div>
+				</div>
+
+				<aside class="ticket spotlight hero-anim">
+					<div class="ticket-head">
+						<span class="ticket-label">Inversión total</span>
+						<span class="ticket-code">REF&nbsp;PWI-01</span>
+					</div>
+					<div class="ticket-price">
+						<span class="cur">USD</span><span class="amt" data-count="1500">1500</span>
+					</div>
+					<div class="ticket-rule"></div>
+					<p class="ticket-note">
+						Desarrollo completo: diseño, panel administrativo, gestión de proyectos y
+						departamentos, base de clientes, exportación a Excel, integraciones, SEO básico y
+						publicación.
+					</p>
+					<div class="ticket-foot">
+						<span>Soporte mensual</span><span class="ticket-foot-amt">USD 20</span>
+					</div>
+				</aside>
+			</div>
+		</header>
+
+		<main>
+			<!-- ══════════ ¿QUÉ INCLUYE? ══════════ -->
+			<section id="incluye" class="sec">
+				<div class="sec-head reveal">
+					<span class="sec-num">N.º 01</span>
+					<h2 class="sec-title">¿Qué incluye?</h2>
+					<p class="sec-lead">
+						No es solo una página informativa: es una herramienta comercial para presentar
+						proyectos, captar clientes y centralizar todo en un solo lugar profesional.
+					</p>
+				</div>
+				<div class="cards-2">
+					{
+						incluye.map((c) => (
+							<article class="card reveal spotlight">
+								<span class="card-icon">
+									<Icon name={c.icon} />
+								</span>
+								<h3 class="card-t">{c.t}</h3>
+								<p class="card-d">{c.d}</p>
+							</article>
+						))
+					}
+				</div>
+			</section>
+
+			<!-- ══════════ FUNCIONES ══════════ -->
+			<section id="funciones" class="sec">
+				<div class="sec-head reveal">
+					<span class="sec-num">N.º 02</span>
+					<h2 class="sec-title">Funciones principales</h2>
+				</div>
+				<ul class="features">
+					{
+						funciones.map((f) => (
+							<li class="feature reveal">
+								<span class="feature-ico">
+									<Icon name={f.icon} />
+								</span>
+								<span class="feature-t">{f.t}</span>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+
+			<!-- ══════════ VISUALIZACIÓN 3D DEL PROYECTO ══════════ -->
+			<section id="demo" class="sec">
+				<div class="sec-head reveal">
+					<span class="sec-num">N.º 03</span>
+					<h2 class="sec-title">Presentación visual de proyectos</h2>
+					<p class="sec-lead">
+						Cada proyecto se muestra de forma moderna y memorable. Elementos interactivos que
+						transmiten profesionalismo y hacen que sus edificios destaquen frente a la competencia.
+					</p>
+				</div>
+
+				<div class="demo-wrap reveal">
+					<div class="tower-stage">
+						<div class="building3d" id="building3d" role="img" aria-label="Estructura de un edificio en 3D girando">
+							<noscript>
+								<span class="building-fallback">Vista 3D del edificio (requiere JavaScript).</span>
+							</noscript>
+						</div>
+						<span class="building-hint no-print">Arrastre para girar · estructura interactiva</span>
+					</div>
+
+					<div class="demo-side">
+						<span class="demo-eyebrow">Vista interactiva</span>
+						<p class="demo-text">
+							Renderizado 3D de la estructura del edificio, directamente en el navegador. Los
+							clientes exploran el proyecto en tiempo real, sin instalar nada.
+						</p>
+						<div class="demo-stats">
+							<div><strong>3D</strong><span>en el navegador</span></div>
+							<div><strong>360°</strong><span>vista interactiva</span></div>
+							<div><strong>0s</strong><span>sin descargas</span></div>
+						</div>
+						<p class="demo-note">* Estructura de demostración. Se adapta a cada proyecto real.</p>
+					</div>
+				</div>
+			</section>
+
+			<!-- ══════════ BENEFICIO ══════════ -->
+			<section class="sec">
+				<div class="benefit reveal">
+					<span class="sec-num">N.º 04</span>
+					<h2 class="benefit-title">
+						Reduzca el envío manual por WhatsApp y <em>centralice</em> sus proyectos.
+					</h2>
+					<p class="benefit-text">
+						La plataforma mejora la presentación de los proyectos, ayuda a captar nuevos
+						clientes, mantiene la información siempre actualizada y organiza los contactos
+						interesados por cada proyecto. Una herramienta para vender mejor.
+					</p>
+				</div>
+			</section>
+
+			<!-- ══════════ INVERSIÓN + SOPORTE ══════════ -->
+			<section id="inversion" class="sec">
+				<div class="sec-head reveal">
+					<span class="sec-num">N.º 05</span>
+					<h2 class="sec-title">Inversión</h2>
+				</div>
+				<div class="invest reveal">
+					<div class="invest-main spotlight">
+						<span class="invest-label">Desarrollo completo de la plataforma</span>
+						<div class="invest-price"><span class="cur">USD</span><span data-count="1500">1500</span></div>
+						<p class="invest-desc">
+							Incluye diseño, desarrollo, panel administrativo, gestión de proyectos y de
+							departamentos, base de datos de clientes, exportación a Excel, formularios,
+							integración con redes, SEO básico y publicación inicial.
+						</p>
+					</div>
+					<div class="invest-support">
+						<div class="support-head">
+							<span class="support-label">Soporte mensual</span>
+							<span class="support-amt">USD <span data-count="20">20</span><span>/mes</span></span>
+						</div>
+						<ul class="support-list yes">
+							{soporteSi.map((s) => <li>{s}</li>)}
+						</ul>
+						<span class="support-divider">No incluye</span>
+						<ul class="support-list no">
+							{soporteNo.map((s) => <li>{s}</li>)}
+						</ul>
+						<p class="support-fineprint">
+							* El hosting está cubierto por el soporte mensual. Solo la renovación anual del
+							dominio se paga aparte, según el costo del proveedor.
+						</p>
+					</div>
+				</div>
+			</section>
+
+			<!-- ══════════ FASES ══════════ -->
+			<section class="sec">
+				<div class="sec-head reveal">
+					<span class="sec-num">N.º 06</span>
+					<h2 class="sec-title">Forma de trabajo</h2>
+					<p class="sec-lead">El proyecto se desarrolla por fases, de inicio a publicación.</p>
+				</div>
+				<div class="delivery reveal">
+					<span class="delivery-k">Tiempo estimado de entrega</span>
+					<span class="delivery-v">{propuesta.entrega}</span>
+				</div>
+				<ol class="phases">
+					{
+						fases.map((f) => (
+							<li class="phase reveal">
+								<span class="phase-n">{f.n}</span>
+								<div class="phase-body">
+									<h3 class="phase-t">{f.t}</h3>
+									<p class="phase-d">{f.d}</p>
+								</div>
+								<span class="phase-dur">{f.dur}</span>
+							</li>
+						))
+					}
+				</ol>
+			</section>
+
+			<!-- ══════════ PAGO ══════════ -->
+			<section class="sec">
+				<div class="sec-head reveal">
+					<span class="sec-num">N.º 07</span>
+					<h2 class="sec-title">Forma de pago</h2>
+				</div>
+				<div class="pay">
+					{
+						pagos.map((p) => (
+							<div class="pay-step reveal spotlight">
+								<span class="pay-pct">{p.pct}</span>
+								<div class="pay-amt">
+									<span class="cur">USD</span>
+									<span data-count={p.monto}>{p.monto}</span>
+								</div>
+								<p class="pay-when">{p.cuando}</p>
+							</div>
+						))
+					}
+				</div>
+			</section>
+
+			<!-- ══════════ CIERRE / CONTACTO ══════════ -->
+			<section id="contacto" class="sec close">
+				<div class="reveal">
+					<span class="eyebrow" style="justify-content:center">Cierre</span>
+					<h2 class="close-title">
+						Una plataforma inmobiliaria <em>completa, moderna y funcional</em> — pensada para
+						vender mejor.
+					</h2>
+					<p class="close-text">
+						Organizar la información, dar una mejor experiencia a sus clientes y centralizar
+						todos sus proyectos en un solo lugar profesional.
+					</p>
+
+					<div class="contact-cards">
+						{
+							autores.map((a) => (
+								<div class="contact-card reveal spotlight">
+									<img
+										class="contact-avatar"
+										src={a.avatar}
+										alt={`Foto de ${a.nombre}`}
+										width="64"
+										height="64"
+										loading="lazy"
+									/>
+									<span class="contact-name">{a.nombre}</span>
+									<a class="contact-line" href={`mailto:${a.correo}`}>
+										<Icon name="lucide:mail" />
+										<span>{a.correo}</span>
+									</a>
+									<a
+										class="contact-line"
+										href={a.githubUrl}
+										target="_blank"
+										rel="noopener"
+									>
+										<Icon name="simple-icons:github" />
+										<span>@{a.github}</span>
+									</a>
+									<a
+										class="btn btn-wa no-print"
+										href={`https://wa.me/${a.wa}`}
+										target="_blank"
+										rel="noopener"
+									>
+										<Icon name="simple-icons:whatsapp" />
+										<span>WhatsApp {a.waLabel}</span>
+									</a>
+									<span class="contact-wa-print">WhatsApp {a.waLabel}</span>
+								</div>
+							))
+						}
+					</div>
+				</div>
+			</section>
+		</main>
+
+		<footer class="foot">
+			<div class="foot-line">
+				<span>Plataforma Web Inmobiliaria</span>
+				<span class="foot-dot">·</span>
+				<span>Propuesta para BUKELE</span>
+			</div>
+			<div class="foot-authors no-print">
+				{
+					autores.map((a) => (
+						<a class="foot-gh" href={a.githubUrl} target="_blank" rel="noopener">
+							<Icon name="simple-icons:github" />
+							<span>{a.github}</span>
+						</a>
+					))
+				}
+			</div>
+		</footer>
+	</div>
 </Layout>
+
+<style>
+	.page {
+		max-width: var(--maxw);
+		margin-inline: auto;
+		padding-inline: var(--gutter);
+	}
+
+	/* ─────── Animación de entrada del hero ─────── */
+	.hero-anim {
+		opacity: 0;
+		transform: translateY(40px);
+		filter: blur(8px);
+		animation: heroIn 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+	}
+	.hero-anim:nth-child(1) {
+		animation-delay: 0.15s;
+	}
+	.hero-title .line:nth-child(1) {
+		animation-delay: 0.3s;
+	}
+	.hero-title .line:nth-child(2) {
+		animation-delay: 0.45s;
+	}
+	.hero-sub {
+		animation-delay: 0.62s;
+	}
+	.hero-cta {
+		animation-delay: 0.78s;
+	}
+	.ticket.hero-anim {
+		animation-delay: 0.7s;
+	}
+	@keyframes heroIn {
+		to {
+			opacity: 1;
+			transform: none;
+			filter: none;
+		}
+	}
+
+	.hero-title .line {
+		display: block;
+	}
+
+	/* Shimmer dorado animado sobre "Inmobiliaria" */
+	.shimmer {
+		background: linear-gradient(
+			100deg,
+			var(--brass) 20%,
+			#fff6df 40%,
+			var(--brass-bright) 52%,
+			var(--brass) 70%
+		);
+		background-size: 200% auto;
+		-webkit-background-clip: text;
+		background-clip: text;
+		-webkit-text-fill-color: transparent;
+		color: transparent;
+		animation:
+			heroIn 1.1s cubic-bezier(0.16, 1, 0.3, 1) forwards,
+			shimmer 5.5s linear infinite 1.2s;
+	}
+	@keyframes shimmer {
+		to {
+			background-position: -200% center;
+		}
+	}
+
+	/* Spotlight que sigue al cursor en tarjetas */
+	.spotlight {
+		position: relative;
+	}
+	.spotlight::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		border-radius: inherit;
+		background: radial-gradient(
+			420px circle at var(--mx, 50%) var(--my, 50%),
+			rgba(227, 192, 116, 0.14),
+			transparent 42%
+		);
+		opacity: 0;
+		transition: opacity 0.35s ease;
+		pointer-events: none;
+		z-index: 0;
+	}
+	.spotlight:hover::after {
+		opacity: 1;
+	}
+	.spotlight > * {
+		position: relative;
+		z-index: 1;
+	}
+
+	/* ─────── Membrete ─────── */
+	.letterhead {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 1px;
+		background: var(--line-soft);
+		border: 1px solid var(--line-soft);
+		border-radius: 4px;
+		overflow: hidden;
+		margin-top: clamp(1.5rem, 4vh, 2.5rem);
+	}
+	.lh-cell {
+		background: var(--surface);
+		padding: 0.9rem 1.1rem;
+		display: flex;
+		flex-direction: column;
+		gap: 0.25rem;
+	}
+	.lh-k {
+		font-family: var(--mono);
+		font-size: 0.62rem;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--steel-dim);
+	}
+	.lh-v {
+		font-family: var(--mono);
+		font-size: 0.86rem;
+		color: var(--brass-bright);
+		font-weight: 500;
+	}
+
+	/* ─────── Visualización 3D (Three.js) ─────── */
+	.demo-wrap {
+		display: grid;
+		grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+		gap: clamp(2rem, 5vw, 4rem);
+		align-items: center;
+	}
+	.demo-side {
+		min-width: 0;
+	}
+	.tower-stage {
+		position: relative;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.8rem;
+		width: 100%;
+		min-width: 0;
+		max-width: 100%;
+	}
+	.building3d {
+		width: 100%;
+		max-width: 100%;
+		aspect-ratio: 4 / 5;
+		border: 1px solid var(--line-soft);
+		border-radius: 6px;
+		background:
+			radial-gradient(120% 80% at 50% 0%, rgba(201, 162, 75, 0.06), transparent 60%),
+			linear-gradient(170deg, var(--surface), var(--ink-2));
+		box-shadow:
+			0 40px 80px -40px rgba(0, 0, 0, 0.8),
+			inset 0 1px 0 rgba(255, 255, 255, 0.03);
+		cursor: grab;
+		overflow: hidden;
+		touch-action: pan-y;
+	}
+	.building3d:active {
+		cursor: grabbing;
+	}
+	.building3d canvas {
+		display: block;
+	}
+	.building-hint {
+		font-family: var(--mono);
+		font-size: 0.66rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--steel-dim);
+	}
+	.building-fallback {
+		display: grid;
+		place-items: center;
+		height: 100%;
+		color: var(--steel-dim);
+		font-family: var(--mono);
+		font-size: 0.8rem;
+		padding: 2rem;
+		text-align: center;
+	}
+
+	/* Lado descriptivo */
+	.demo-eyebrow {
+		font-family: var(--mono);
+		font-size: 0.68rem;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		color: var(--brass);
+	}
+	.demo-text {
+		margin: 0.9rem 0 1.4rem;
+		color: var(--steel);
+		font-size: 1.05rem;
+	}
+	.demo-stats {
+		display: grid;
+		grid-template-columns: repeat(3, auto);
+		gap: 1.6rem;
+		padding: 1.2rem 0;
+		border-top: 1px solid var(--line-soft);
+		border-bottom: 1px solid var(--line-soft);
+	}
+	.demo-stats strong {
+		display: block;
+		font-family: var(--mono);
+		font-size: 1.5rem;
+		color: var(--brass-bright);
+		font-weight: 600;
+		line-height: 1;
+	}
+	.demo-stats span {
+		font-size: 0.72rem;
+		color: var(--steel-dim);
+		text-transform: uppercase;
+		letter-spacing: 0.08em;
+	}
+	.demo-note {
+		margin: 1.1rem 0 0;
+		font-size: 0.78rem;
+		color: var(--steel-dim);
+		font-style: italic;
+	}
+
+	/* Plazo de entrega */
+	.delivery {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 1rem;
+		flex-wrap: wrap;
+		background: linear-gradient(120deg, rgba(201, 162, 75, 0.08), transparent);
+		border: 1px solid var(--line);
+		border-radius: 4px;
+		padding: 1rem 1.4rem;
+		margin-bottom: 1.8rem;
+	}
+	.delivery-k {
+		font-family: var(--mono);
+		font-size: 0.74rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--steel);
+	}
+	.delivery-v {
+		font-family: var(--mono);
+		font-size: 1.2rem;
+		font-weight: 600;
+		color: var(--brass-bright);
+	}
+	.phase-dur {
+		font-family: var(--mono);
+		font-size: 0.74rem;
+		color: var(--steel-dim);
+		align-self: center;
+		white-space: nowrap;
+	}
+	.support-fineprint {
+		margin: 1.1rem 0 0;
+		font-size: 0.74rem;
+		line-height: 1.5;
+		color: var(--steel-dim);
+		font-style: italic;
+	}
+
+	/* ─────── Botones ─────── */
+	.btn {
+		display: inline-block;
+		position: relative;
+		overflow: hidden;
+		font-family: var(--mono);
+		font-size: 0.78rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		padding: 0.85em 1.6em;
+		border-radius: 2px;
+		transition:
+			transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+			background 0.2s ease,
+			border-color 0.2s ease,
+			color 0.2s ease,
+			box-shadow 0.3s ease;
+	}
+	/* Brillo deslizante */
+	.btn::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: -120%;
+		width: 60%;
+		height: 100%;
+		background: linear-gradient(
+			100deg,
+			transparent,
+			rgba(255, 255, 255, 0.45),
+			transparent
+		);
+		transform: skewX(-18deg);
+		transition: left 0.6s ease;
+	}
+	.btn:hover::before {
+		left: 140%;
+	}
+	.btn:hover {
+		transform: translateY(-3px);
+	}
+	.btn-primary {
+		background: var(--brass);
+		color: var(--ink);
+		font-weight: 600;
+	}
+	.btn-primary:hover {
+		background: var(--brass-bright);
+		box-shadow: 0 10px 30px -8px rgba(227, 192, 116, 0.5);
+	}
+	.btn-ghost {
+		border: 1px solid var(--line);
+		color: var(--ivory);
+	}
+	.btn-ghost:hover {
+		border-color: var(--brass);
+		color: var(--brass-bright);
+	}
+
+	/* ─────── HERO ─────── */
+	.hero {
+		padding-block: clamp(4rem, 12vh, 9rem) clamp(3rem, 8vh, 6rem);
+	}
+	.hero-grid {
+		display: grid;
+		grid-template-columns: 1.5fr 1fr;
+		gap: clamp(2rem, 5vw, 4.5rem);
+		align-items: center;
+	}
+	.hero-title {
+		font-size: clamp(3rem, 8.5vw, 6.2rem);
+		font-weight: 400;
+		margin: 1.2rem 0 1.6rem;
+		letter-spacing: -0.025em;
+	}
+	.hero-title em {
+		font-style: italic;
+		color: var(--brass-bright);
+		font-weight: 500;
+	}
+	.hero-sub {
+		font-size: clamp(1.05rem, 1.6vw, 1.25rem);
+		color: var(--steel);
+		max-width: 34ch;
+		line-height: 1.6;
+	}
+	.hero-cta {
+		display: flex;
+		gap: 0.9rem;
+		margin-top: 2.2rem;
+		flex-wrap: wrap;
+	}
+
+	/* Sello / etiqueta de obra con el precio */
+	.ticket {
+		background: linear-gradient(160deg, var(--surface-2), var(--surface));
+		border: 1px solid var(--line);
+		border-radius: 4px;
+		padding: 1.6rem 1.7rem 1.4rem;
+		position: relative;
+		box-shadow:
+			0 30px 60px -30px rgba(0, 0, 0, 0.7),
+			0 0 0 1px rgba(201, 162, 75, 0.04),
+			inset 0 1px 0 rgba(255, 255, 255, 0.04);
+		/* Entrada (heroIn) + glow continuo en una sola declaración para no
+		   sobrescribir la animación de entrada heredada de .hero-anim */
+		animation:
+			heroIn 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.7s forwards,
+			ticketGlow 4.5s ease-in-out infinite 1.9s;
+		transition:
+			transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+			box-shadow 0.4s ease;
+	}
+	.ticket:hover {
+		transform: translateY(-5px);
+	}
+	@keyframes ticketGlow {
+		0%,
+		100% {
+			box-shadow:
+				0 30px 60px -30px rgba(0, 0, 0, 0.7),
+				0 0 0 1px rgba(201, 162, 75, 0.04),
+				inset 0 1px 0 rgba(255, 255, 255, 0.04);
+		}
+		50% {
+			box-shadow:
+				0 30px 70px -28px rgba(0, 0, 0, 0.75),
+				0 0 30px -4px rgba(227, 192, 116, 0.28),
+				0 0 0 1px rgba(201, 162, 75, 0.12),
+				inset 0 1px 0 rgba(255, 255, 255, 0.06);
+		}
+	}
+	.ticket::before {
+		content: '';
+		position: absolute;
+		inset: 7px;
+		border: 1px solid var(--line-soft);
+		border-radius: 2px;
+		pointer-events: none;
+	}
+	.ticket-head,
+	.ticket-foot {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		font-family: var(--mono);
+		font-size: 0.7rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--steel-dim);
+	}
+	.ticket-label {
+		color: var(--brass);
+	}
+	.ticket-price {
+		display: flex;
+		align-items: baseline;
+		gap: 0.4rem;
+		margin: 0.7rem 0 0.9rem;
+	}
+	.ticket-price .cur,
+	.ticket-price .amt {
+		font-family: var(--mono);
+		color: var(--ivory);
+	}
+	.ticket-price .cur {
+		font-size: 1rem;
+		color: var(--brass);
+		font-weight: 500;
+	}
+	.ticket-price .amt {
+		font-size: clamp(3rem, 7vw, 4.2rem);
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		line-height: 1;
+	}
+	.ticket-rule {
+		height: 1px;
+		background: repeating-linear-gradient(
+			90deg,
+			var(--line) 0 6px,
+			transparent 6px 12px
+		);
+		margin-bottom: 0.9rem;
+	}
+	.ticket-note {
+		font-size: 0.82rem;
+		line-height: 1.55;
+		color: var(--steel);
+		margin: 0 0 1.2rem;
+	}
+	.ticket-foot {
+		border-top: 1px solid var(--line-soft);
+		padding-top: 0.8rem;
+		color: var(--steel);
+	}
+	.ticket-foot-amt {
+		color: var(--brass-bright);
+		font-weight: 500;
+	}
+
+	/* ─────── Secciones ─────── */
+	.sec {
+		padding-block: clamp(3rem, 8vh, 5.5rem);
+		border-top: 1px solid var(--line-soft);
+	}
+	.sec-head {
+		max-width: 56ch;
+		margin-bottom: 2.8rem;
+	}
+	.sec-num {
+		display: block;
+		font-family: var(--mono);
+		font-size: 0.74rem;
+		letter-spacing: 0.2em;
+		color: var(--brass);
+		margin-bottom: 0.9rem;
+	}
+	.sec-title {
+		font-size: clamp(2rem, 4.5vw, 3.1rem);
+	}
+	.sec-lead {
+		margin-top: 1rem;
+		color: var(--steel);
+		font-size: 1.05rem;
+	}
+
+	/* Tarjetas 2 col */
+	.cards-2 {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 1rem;
+	}
+	.card {
+		background: var(--surface);
+		border: 1px solid var(--line-soft);
+		border-radius: 4px;
+		padding: 1.6rem 1.7rem;
+		transition:
+			border-color 0.3s ease,
+			transform 0.3s ease;
+	}
+	.card:hover {
+		border-color: var(--line);
+		transform: translateY(-3px);
+	}
+	.card-icon {
+		display: inline-grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 10px;
+		margin-bottom: 1rem;
+		background: linear-gradient(150deg, rgba(201, 162, 75, 0.18), rgba(201, 162, 75, 0.04));
+		border: 1px solid var(--line);
+		color: var(--brass-bright);
+		transition:
+			transform 0.3s ease,
+			box-shadow 0.3s ease;
+	}
+	.card-icon svg {
+		width: 22px;
+		height: 22px;
+	}
+	.card:hover .card-icon {
+		transform: translateY(-2px) scale(1.05);
+		box-shadow: 0 8px 20px -8px rgba(227, 192, 116, 0.4);
+	}
+	.card-t {
+		font-size: 1.3rem;
+		margin-bottom: 0.6rem;
+		color: var(--brass-bright);
+	}
+	.card-d {
+		font-size: 0.95rem;
+		color: var(--steel);
+		margin: 0;
+	}
+
+	/* Funciones — lista técnica */
+	.features {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 0;
+		border-top: 1px solid var(--line-soft);
+	}
+	.feature {
+		display: flex;
+		align-items: center;
+		gap: 0.85rem;
+		padding: 1.1rem 1.2rem;
+		border-bottom: 1px solid var(--line-soft);
+		border-right: 1px solid var(--line-soft);
+		transition: background 0.3s ease;
+	}
+	.feature:hover {
+		background: rgba(201, 162, 75, 0.04);
+	}
+	.feature-ico {
+		display: inline-grid;
+		place-items: center;
+		width: 34px;
+		height: 34px;
+		border-radius: 8px;
+		flex-shrink: 0;
+		background: rgba(201, 162, 75, 0.08);
+		border: 1px solid var(--line-soft);
+		color: var(--brass);
+		transition:
+			color 0.3s ease,
+			border-color 0.3s ease;
+	}
+	.feature-ico svg {
+		width: 18px;
+		height: 18px;
+	}
+	.feature:hover .feature-ico {
+		color: var(--brass-bright);
+		border-color: var(--line);
+	}
+	.feature-t {
+		font-size: 0.95rem;
+		color: var(--ivory);
+		line-height: 1.35;
+	}
+
+	/* Beneficio */
+	.benefit {
+		max-width: 24ch;
+	}
+	.benefit {
+		max-width: none;
+	}
+	.benefit-title {
+		font-size: clamp(1.8rem, 4vw, 2.9rem);
+		max-width: 20ch;
+		margin: 1rem 0 1.4rem;
+		line-height: 1.12;
+	}
+	.benefit-title em {
+		font-style: italic;
+		color: var(--brass-bright);
+	}
+	.benefit-text {
+		max-width: 50ch;
+		color: var(--steel);
+		font-size: 1.1rem;
+	}
+
+	/* Inversión */
+	.invest {
+		display: grid;
+		grid-template-columns: 1.1fr 1fr;
+		gap: 0;
+		border: 1px solid var(--line);
+		border-radius: 4px;
+		overflow: hidden;
+	}
+	.invest-main {
+		padding: 2.4rem 2.2rem;
+		background: linear-gradient(155deg, var(--surface-2), var(--surface));
+		position: relative;
+	}
+	.invest-label {
+		font-family: var(--mono);
+		font-size: 0.74rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--steel);
+	}
+	.invest-price {
+		font-family: var(--mono);
+		font-size: clamp(3.4rem, 9vw, 5.5rem);
+		font-weight: 600;
+		color: var(--ivory);
+		line-height: 1;
+		margin: 0.6rem 0 1.2rem;
+		letter-spacing: -0.03em;
+	}
+	.invest-price .cur,
+	.pay-amt .cur {
+		font-size: 0.32em;
+		color: var(--brass);
+		vertical-align: super;
+		margin-right: 0.3em;
+		letter-spacing: 0.05em;
+	}
+	.invest-desc {
+		font-size: 0.92rem;
+		color: var(--steel);
+		max-width: 42ch;
+		margin: 0;
+	}
+	.invest-support {
+		padding: 2.4rem 2.2rem;
+		background: var(--ink-2);
+		border-left: 1px solid var(--line);
+	}
+	.support-head {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		margin-bottom: 1.2rem;
+	}
+	.support-label {
+		font-family: var(--mono);
+		font-size: 0.74rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--steel);
+	}
+	.support-amt {
+		font-family: var(--mono);
+		font-size: 1.5rem;
+		font-weight: 600;
+		color: var(--brass-bright);
+	}
+	.support-amt span {
+		font-size: 0.8rem;
+		color: var(--steel-dim);
+	}
+	.support-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+	.support-list li {
+		font-size: 0.9rem;
+		color: var(--ivory);
+		padding-left: 1.4rem;
+		position: relative;
+	}
+	.support-list.yes li::before {
+		content: '+';
+		position: absolute;
+		left: 0;
+		color: var(--brass);
+		font-family: var(--mono);
+		font-weight: 600;
+	}
+	.support-list.no li {
+		color: var(--steel-dim);
+	}
+	.support-list.no li::before {
+		content: '–';
+		position: absolute;
+		left: 0;
+		color: var(--steel-dim);
+		font-family: var(--mono);
+	}
+	.support-divider {
+		display: block;
+		font-family: var(--mono);
+		font-size: 0.68rem;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+		color: var(--steel-dim);
+		margin: 1.3rem 0 0.7rem;
+		padding-top: 0.9rem;
+		border-top: 1px dashed var(--line-soft);
+	}
+
+	/* Fases — cronograma */
+	.phases {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		counter-reset: none;
+	}
+	.phase {
+		display: grid;
+		grid-template-columns: auto 1fr auto;
+		gap: 1.6rem;
+		align-items: baseline;
+		padding: 1.5rem 0 1.5rem 1.2rem;
+		border-top: 1px solid var(--line-soft);
+		position: relative;
+		transition:
+			background 0.35s ease,
+			padding-left 0.35s ease;
+	}
+	.phase::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: -1px;
+		height: 2px;
+		width: 0;
+		background: linear-gradient(90deg, var(--brass-bright), transparent);
+		transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.phase:hover {
+		background: linear-gradient(90deg, rgba(201, 162, 75, 0.05), transparent 60%);
+		padding-left: 1.8rem;
+	}
+	.phase:hover::before {
+		width: 100%;
+	}
+	.phase:last-child {
+		border-bottom: 1px solid var(--line-soft);
+	}
+	.phase-n {
+		font-family: var(--mono);
+		font-size: clamp(1.6rem, 4vw, 2.6rem);
+		font-weight: 500;
+		color: var(--brass);
+		opacity: 0.5;
+		line-height: 1;
+		transition:
+			opacity 0.35s ease,
+			text-shadow 0.35s ease;
+	}
+	.phase:hover .phase-n {
+		opacity: 1;
+		text-shadow: 0 0 20px rgba(227, 192, 116, 0.5);
+	}
+	.phase-t {
+		font-size: 1.4rem;
+		margin-bottom: 0.2rem;
+	}
+	.phase-d {
+		color: var(--steel);
+		font-size: 0.98rem;
+		margin: 0;
+	}
+
+	/* Pago */
+	.pay {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1rem;
+	}
+	.pay-step {
+		background: var(--surface);
+		border: 1px solid var(--line-soft);
+		border-radius: 4px;
+		padding: 1.8rem 1.6rem;
+		transition:
+			border-color 0.3s ease,
+			transform 0.3s ease;
+	}
+	.pay-step:hover {
+		border-color: var(--brass);
+		transform: translateY(-3px);
+	}
+	.pay-pct {
+		font-family: var(--mono);
+		font-size: 0.9rem;
+		color: var(--brass);
+		letter-spacing: 0.1em;
+	}
+	.pay-amt {
+		font-family: var(--mono);
+		font-size: 2.6rem;
+		font-weight: 600;
+		color: var(--ivory);
+		line-height: 1;
+		margin: 0.6rem 0 0.9rem;
+		letter-spacing: -0.02em;
+	}
+	.pay-when {
+		font-size: 0.9rem;
+		color: var(--steel);
+		margin: 0;
+	}
+
+	/* Cierre */
+	.close {
+		text-align: center;
+		padding-block: clamp(4rem, 11vh, 7rem);
+	}
+	.close-title {
+		font-size: clamp(2rem, 5vw, 3.4rem);
+		max-width: 20ch;
+		margin: 1.2rem auto 1.3rem;
+		line-height: 1.1;
+	}
+	.close-title em {
+		font-style: italic;
+		color: var(--brass-bright);
+	}
+	.close-text {
+		max-width: 48ch;
+		margin: 0 auto 3rem;
+		color: var(--steel);
+		font-size: 1.1rem;
+	}
+	.contact-cards {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 1rem;
+		max-width: 720px;
+		margin-inline: auto;
+	}
+	.contact-card {
+		background: var(--surface);
+		border: 1px solid var(--line-soft);
+		border-radius: 4px;
+		padding: 1.7rem 1.6rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.6rem;
+	}
+	.contact-avatar {
+		width: 64px;
+		height: 64px;
+		border-radius: 50%;
+		margin-bottom: 0.5rem;
+		object-fit: cover;
+		border: 2px solid var(--brass);
+		box-shadow: 0 6px 18px -8px rgba(227, 192, 116, 0.5);
+		background: var(--surface-2);
+	}
+	.contact-name {
+		font-family: var(--display);
+		font-size: 1.2rem;
+		color: var(--ivory);
+		text-align: center;
+	}
+	.contact-line {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		font-family: var(--mono);
+		font-size: 0.82rem;
+		color: var(--steel);
+		transition: color 0.2s ease;
+	}
+	.contact-line svg {
+		width: 15px;
+		height: 15px;
+		flex-shrink: 0;
+		color: var(--brass);
+	}
+	.contact-line span {
+		word-break: break-all;
+	}
+	.contact-line:hover {
+		color: var(--brass-bright);
+	}
+	.btn-wa {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		margin-top: 0.6rem;
+		background: var(--brass);
+		color: var(--ink);
+		font-weight: 600;
+	}
+	.btn-wa svg {
+		width: 16px;
+		height: 16px;
+	}
+	.btn-wa:hover {
+		background: var(--brass-bright);
+	}
+	.contact-wa-print {
+		display: none;
+		font-family: var(--mono);
+		font-size: 0.82rem;
+		color: var(--brass);
+	}
+
+	/* Footer */
+	.foot {
+		border-top: 1px solid var(--line-soft);
+		padding-block: 2.2rem 3rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem 1.4rem;
+		align-items: center;
+		justify-content: space-between;
+		font-family: var(--mono);
+		font-size: 0.74rem;
+		letter-spacing: 0.06em;
+		color: var(--steel-dim);
+	}
+	.foot-line {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+		align-items: center;
+	}
+	.foot-dot {
+		color: var(--brass);
+	}
+	.foot-authors {
+		display: flex;
+		gap: 1.2rem;
+		flex-wrap: wrap;
+	}
+	.foot-gh {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		color: var(--steel);
+		transition: color 0.2s ease;
+	}
+	.foot-gh svg {
+		width: 15px;
+		height: 15px;
+	}
+	.foot-gh:hover {
+		color: var(--brass-bright);
+	}
+
+	/* ─────── Responsive ─────── */
+	/* Tablet / desktop angosto */
+	@media (max-width: 980px) {
+		.hero-grid {
+			grid-template-columns: 1fr;
+			gap: 2.5rem;
+		}
+		.hero-sub {
+			max-width: 46ch;
+		}
+		.ticket {
+			max-width: 420px;
+		}
+		.invest,
+		.demo-wrap {
+			grid-template-columns: 1fr;
+		}
+		.invest-support {
+			border-left: none;
+			border-top: 1px solid var(--line);
+		}
+		.building3d {
+			aspect-ratio: 5 / 6;
+			max-width: 460px;
+			margin-inline: auto;
+		}
+		.features {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+
+	/* Tablet vertical / móvil grande */
+	@media (max-width: 680px) {
+		.cards-2,
+		.pay,
+		.contact-cards {
+			grid-template-columns: 1fr;
+		}
+		.letterhead {
+			grid-template-columns: repeat(2, 1fr);
+		}
+		.delivery {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0.4rem;
+		}
+		.phase {
+			grid-template-columns: auto 1fr;
+			gap: 1rem 1.2rem;
+		}
+		.phase-dur {
+			grid-column: 2;
+			align-self: start;
+			color: var(--brass);
+		}
+		.demo-stats {
+			grid-template-columns: 1fr;
+			gap: 0.9rem;
+		}
+	}
+
+	/* Móvil */
+	@media (max-width: 520px) {
+		.features {
+			grid-template-columns: 1fr;
+		}
+		.feature {
+			border-right: none;
+		}
+		.letterhead {
+			grid-template-columns: 1fr;
+		}
+		.hero-cta {
+			width: 100%;
+		}
+		.hero-cta .btn {
+			flex: 1;
+			text-align: center;
+		}
+		.building3d {
+			aspect-ratio: 4 / 5;
+		}
+		.ticket {
+			padding: 1.3rem 1.3rem 1.1rem;
+		}
+		.invest-main,
+		.invest-support {
+			padding: 1.6rem 1.4rem;
+		}
+	}
+
+	/* Print */
+	@media print {
+		.contact-wa-print {
+			display: block;
+		}
+		.ticket,
+		.card,
+		.pay-step,
+		.invest-main {
+			box-shadow: none;
+		}
+		.hero {
+			padding-block: 0 2rem;
+		}
+		.sec {
+			padding-block: 1.6rem;
+		}
+		.sec-head {
+			margin-bottom: 1.4rem;
+		}
+		.close {
+			padding-block: 2rem;
+		}
+		.card,
+		.pay-step {
+			border-color: var(--line);
+		}
+		/* En PDF el canvas 3D queda como una imagen estática del momento */
+		.building3d {
+			box-shadow: none;
+			border-color: var(--line);
+			max-height: 380px;
+		}
+		.building-hint {
+			display: none;
+		}
+		.demo-wrap {
+			gap: 2rem;
+		}
+		.letterhead {
+			border-color: var(--line);
+		}
+	}
+</style>
+
+<script>
+	import { mountBuilding } from '../scripts/building';
+
+	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	// ─── Edificio 3D (Three.js) ───
+	const buildingEl = document.getElementById('building3d');
+	if (buildingEl) {
+		// Solo montar cuando entre en pantalla, para no cargar three.js de entrada
+		const onceVisible = new IntersectionObserver(
+			(entries, obs) => {
+				if (entries[0].isIntersecting) {
+					obs.disconnect();
+					try {
+						mountBuilding(buildingEl);
+					} catch (err) {
+						buildingEl.innerHTML =
+							'<span class="building-fallback">No se pudo cargar la vista 3D en este dispositivo.</span>';
+						console.error(err);
+					}
+				}
+			},
+			{ rootMargin: '200px' }
+		);
+		onceVisible.observe(buildingEl);
+	}
+
+	// ─── Revelado al hacer scroll ───
+	const io = new IntersectionObserver(
+		(entries) => {
+			for (const e of entries) {
+				if (e.isIntersecting) {
+					e.target.classList.add('is-in');
+					io.unobserve(e.target);
+				}
+			}
+		},
+		{ threshold: 0.12, rootMargin: '0px 0px -8% 0px' }
+	);
+	document.querySelectorAll('.reveal').forEach((el, i) => {
+		(el as HTMLElement).style.transitionDelay = `${Math.min(i % 6, 5) * 70}ms`;
+		io.observe(el);
+	});
+
+	// ─── Barra de progreso de scroll ───
+	const bar = document.getElementById('scrollProgress');
+	const onScroll = () => {
+		const h = document.documentElement;
+		const p = h.scrollTop / (h.scrollHeight - h.clientHeight || 1);
+		if (bar) bar.style.transform = `scaleX(${p})`;
+	};
+	addEventListener('scroll', onScroll, { passive: true });
+	onScroll();
+
+	// ─── Contadores que suben ───
+	const fmt = (n: number) => n.toLocaleString('en-US');
+	const countUp = (el: HTMLElement) => {
+		const target = parseInt(el.dataset.count || '0', 10);
+		if (!target || reduce) {
+			el.textContent = fmt(target);
+			return;
+		}
+		const dur = 1400;
+		const start = performance.now();
+		const step = (now: number) => {
+			const t = Math.min((now - start) / dur, 1);
+			const eased = 1 - Math.pow(1 - t, 3);
+			el.textContent = fmt(Math.round(target * eased));
+			if (t < 1) requestAnimationFrame(step);
+		};
+		requestAnimationFrame(step);
+	};
+	const counterIO = new IntersectionObserver(
+		(entries) => {
+			for (const e of entries) {
+				if (e.isIntersecting) {
+					countUp(e.target as HTMLElement);
+					counterIO.unobserve(e.target);
+				}
+			}
+		},
+		{ threshold: 0.6 }
+	);
+	document.querySelectorAll<HTMLElement>('[data-count]').forEach((el) => counterIO.observe(el));
+
+	if (!reduce) {
+		// ─── Spotlight que sigue al cursor ───
+		document.querySelectorAll<HTMLElement>('.spotlight').forEach((card) => {
+			card.addEventListener('pointermove', (ev) => {
+				const r = card.getBoundingClientRect();
+				card.style.setProperty('--mx', `${ev.clientX - r.left}px`);
+				card.style.setProperty('--my', `${ev.clientY - r.top}px`);
+			});
+		});
+
+		// ─── Botones magnéticos ───
+		document.querySelectorAll<HTMLElement>('.magnetic').forEach((btn) => {
+			btn.addEventListener('pointermove', (ev) => {
+				const r = btn.getBoundingClientRect();
+				const x = ev.clientX - r.left - r.width / 2;
+				const y = ev.clientY - r.top - r.height / 2;
+				btn.style.transform = `translate(${x * 0.22}px, ${y * 0.3 - 3}px)`;
+			});
+			btn.addEventListener('pointerleave', () => {
+				btn.style.transform = '';
+			});
+		});
+
+		// ─── Aurora que reacciona al mouse ───
+		const aurora = document.getElementById('aurora');
+		if (aurora) {
+			addEventListener(
+				'pointermove',
+				(ev) => {
+					const x = (ev.clientX / innerWidth - 0.5) * 40;
+					const y = (ev.clientY / innerHeight - 0.5) * 40;
+					aurora.style.transform = `translate(calc(-50% + ${x}px), calc(-50% + ${y}px))`;
+				},
+				{ passive: true }
+			);
+		}
+
+		// ─── Partículas de polvo dorado ───
+		const dust = document.getElementById('dust');
+		if (dust) {
+			const N = window.innerWidth < 600 ? 14 : 26;
+			for (let i = 0; i < N; i++) {
+				const s = document.createElement('span');
+				const size = 1 + Math.random() * 2.5;
+				s.style.left = `${Math.random() * 100}%`;
+				s.style.width = s.style.height = `${size}px`;
+				s.style.setProperty('--drift', `${(Math.random() - 0.5) * 120}px`);
+				s.style.animationDuration = `${12 + Math.random() * 16}s`;
+				s.style.animationDelay = `${-Math.random() * 20}s`;
+				s.style.opacity = `${0.3 + Math.random() * 0.5}`;
+				dust.appendChild(s);
+			}
+		}
+	}
+</script>

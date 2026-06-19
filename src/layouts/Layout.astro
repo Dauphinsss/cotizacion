@@ -1,23 +1,333 @@
+---
+const { title = 'Cotización — Plataforma Web Inmobiliaria' } = Astro.props;
+---
+
 <!doctype html>
-<html lang="en">
+<html lang="es">
 	<head>
 		<meta charset="UTF-8" />
-		<meta name="viewport" content="width=device-width" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
+		<meta
+			name="description"
+			content="Propuesta de desarrollo de una plataforma web inmobiliaria moderna: catálogo de proyectos, panel administrativo, gestión de clientes y más."
+		/>
+		<title>{title}</title>
+
+		<link rel="preconnect" href="https://fonts.googleapis.com" />
+		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+		<link
+			href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap"
+			rel="stylesheet"
+		/>
 	</head>
 	<body>
+		<!-- Barra de progreso de scroll -->
+		<div class="scroll-progress no-print" id="scrollProgress"></div>
+		<!-- Capas de atmósfera animada -->
+		<div class="atmosphere no-print" aria-hidden="true">
+			<div class="aurora" id="aurora"></div>
+			<div class="dust" id="dust"></div>
+		</div>
 		<slot />
 	</body>
 </html>
 
-<style>
-	html,
+<style is:global>
+	:root {
+		/* Paleta — noche / latón / marfil */
+		--ink: #0a0e17;
+		--ink-2: #0d121c;
+		--surface: #11161f;
+		--surface-2: #161c28;
+		--line: rgba(201, 162, 75, 0.18);
+		--line-soft: rgba(231, 227, 216, 0.08);
+		--brass: #c9a24b;
+		--brass-bright: #e3c074;
+		--ivory: #e7e3d8;
+		--steel: #8b94a6;
+		--steel-dim: #6a7283;
+
+		/* Tipografía */
+		--display: 'Fraunces', Georgia, 'Times New Roman', serif;
+		--body: 'Inter', system-ui, -apple-system, sans-serif;
+		--mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+
+		--maxw: 1140px;
+		--gutter: clamp(1.25rem, 5vw, 4rem);
+	}
+
+	* {
+		box-sizing: border-box;
+	}
+
+	html {
+		scroll-behavior: smooth;
+		-webkit-text-size-adjust: 100%;
+	}
+
 	body {
 		margin: 0;
+		background-color: var(--ink);
+		color: var(--ivory);
+		font-family: var(--body);
+		font-size: 17px;
+		line-height: 1.65;
+		font-weight: 400;
+		letter-spacing: 0.005em;
+		overflow-x: hidden;
+		position: relative;
+		/* Retícula de "blueprint" — la firma visual, con deriva sutil */
+		background-image:
+			radial-gradient(ellipse 120% 80% at 50% -10%, rgba(201, 162, 75, 0.07), transparent 60%),
+			linear-gradient(var(--line-soft) 1px, transparent 1px),
+			linear-gradient(90deg, var(--line-soft) 1px, transparent 1px);
+		background-size: 100% 100%, 56px 56px, 56px 56px;
+		background-position: 0 0, 0 0, 0 0;
+		background-attachment: fixed, fixed, fixed;
+		animation: gridDrift 40s linear infinite;
+	}
+
+	@keyframes gridDrift {
+		to {
+			background-position: 0 0, 56px 56px, 56px 56px;
+		}
+	}
+
+	/* ─────── Atmósfera animada ─────── */
+	.atmosphere {
+		position: fixed;
+		inset: 0;
+		z-index: 0;
+		pointer-events: none;
+		overflow: hidden;
+	}
+
+	.aurora {
+		position: absolute;
+		top: -30%;
+		left: 50%;
+		width: 90vmax;
+		height: 90vmax;
+		transform: translate(-50%, -50%);
+		background:
+			radial-gradient(circle at 30% 30%, rgba(227, 192, 116, 0.1), transparent 45%),
+			radial-gradient(circle at 70% 60%, rgba(201, 162, 75, 0.08), transparent 50%);
+		filter: blur(40px);
+		opacity: 0.9;
+		transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+		animation: auroraFloat 18s ease-in-out infinite;
+	}
+
+	@keyframes auroraFloat {
+		0%,
+		100% {
+			transform: translate(-50%, -50%) scale(1) rotate(0deg);
+		}
+		50% {
+			transform: translate(-48%, -46%) scale(1.12) rotate(8deg);
+		}
+	}
+
+	.dust {
+		position: absolute;
+		inset: 0;
+	}
+
+	.dust span {
+		position: absolute;
+		bottom: -10px;
+		width: 3px;
+		height: 3px;
+		border-radius: 50%;
+		background: var(--brass-bright);
+		opacity: 0;
+		box-shadow: 0 0 6px rgba(227, 192, 116, 0.8);
+		animation: rise linear infinite;
+	}
+
+	@keyframes rise {
+		0% {
+			transform: translateY(0) translateX(0);
+			opacity: 0;
+		}
+		10% {
+			opacity: 0.7;
+		}
+		90% {
+			opacity: 0.5;
+		}
+		100% {
+			transform: translateY(-105vh) translateX(var(--drift, 20px));
+			opacity: 0;
+		}
+	}
+
+	/* Contenido por encima de la atmósfera */
+	body > *:not(.atmosphere):not(.scroll-progress) {
+		position: relative;
+		z-index: 1;
+	}
+
+	/* ─────── Barra de progreso ─────── */
+	.scroll-progress {
+		position: fixed;
+		top: 0;
+		left: 0;
+		height: 3px;
 		width: 100%;
-		height: 100%;
+		transform: scaleX(0);
+		transform-origin: 0 50%;
+		background: linear-gradient(90deg, var(--brass), var(--brass-bright));
+		box-shadow: 0 0 12px rgba(227, 192, 116, 0.6);
+		z-index: 100;
+		will-change: transform;
+	}
+
+	h1,
+	h2,
+	h3 {
+		font-family: var(--display);
+		font-weight: 500;
+		line-height: 1.08;
+		letter-spacing: -0.01em;
+		margin: 0;
+		color: var(--ivory);
+	}
+
+	p {
+		margin: 0 0 1rem;
+		color: #cfcabd;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+	}
+
+	::selection {
+		background: var(--brass);
+		color: var(--ink);
+	}
+
+	/* Etiqueta técnica monospace (eyebrow tipo expediente) */
+	.eyebrow {
+		font-family: var(--mono);
+		font-size: 0.72rem;
+		font-weight: 500;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+		color: var(--brass);
+		display: inline-flex;
+		align-items: center;
+		gap: 0.7em;
+	}
+
+	.eyebrow::before {
+		content: '';
+		width: 28px;
+		height: 1px;
+		background: var(--brass);
+		opacity: 0.6;
+	}
+
+	/* Revelado al hacer scroll — con blur y escala */
+	.reveal {
+		opacity: 0;
+		transform: translateY(34px) scale(0.985);
+		filter: blur(6px);
+		transition:
+			opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+			transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+			filter 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+		will-change: opacity, transform, filter;
+	}
+
+	.reveal.is-in {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+
+	a:focus-visible,
+	button:focus-visible {
+		outline: 2px solid var(--brass-bright);
+		outline-offset: 3px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		html {
+			scroll-behavior: auto;
+		}
+		.reveal {
+			opacity: 1;
+			transform: none;
+			filter: none;
+			transition: none;
+		}
+		body {
+			animation: none;
+		}
+		.aurora,
+		.dust span {
+			animation: none;
+		}
+		.dust {
+			display: none;
+		}
+	}
+
+	/* ====== IMPRESIÓN / PDF ====== */
+	@media print {
+		:root {
+			--ink: #ffffff;
+			--ink-2: #ffffff;
+			--surface: #ffffff;
+			--surface-2: #fafafa;
+			--ivory: #1a1a1a;
+			--steel: #555;
+			--steel-dim: #777;
+			--brass: #9a7322;
+			--brass-bright: #9a7322;
+			--line: rgba(154, 115, 34, 0.4);
+			--line-soft: rgba(0, 0, 0, 0.08);
+		}
+		body {
+			background: #fff;
+			color: #1a1a1a;
+			font-size: 12px;
+			background-image: none;
+		}
+		p {
+			color: #2a2a2a;
+		}
+		.reveal {
+			opacity: 1 !important;
+			transform: none !important;
+		}
+		.no-print {
+			display: none !important;
+		}
+		/* Mantener juntos los bloques pequeños, pero dejar fluir las secciones
+		   para no generar páginas medio vacías. */
+		.card,
+		.phase,
+		.pay-step,
+		.contact-card,
+		.invest,
+		.ticket,
+		.sec-head {
+			break-inside: avoid;
+			page-break-inside: avoid;
+		}
+		h2,
+		h3 {
+			break-after: avoid;
+			page-break-after: avoid;
+		}
+		@page {
+			margin: 13mm;
+		}
 	}
 </style>
