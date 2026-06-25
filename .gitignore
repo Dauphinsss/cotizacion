@@ -1,3 +1,10 @@
+# modelos originales sin comprimir (respaldos, no usados en la web)
+public/*.original.glb
+
+# artefactos de pruebas (playwright)
+.playwright-cli/
+test-results/
+
 # build output
 dist/
 

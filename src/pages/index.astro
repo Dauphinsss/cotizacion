@@ -398,6 +398,34 @@ const soporteNo = [
 					</div>
 				</div>
 			</section>
+
+			<section id="modelo-3d" class="model-sec" data-model-section>
+				<div class="model-pin">
+					<div class="sec-head model-sec-head">
+						<span class="sec-num">Recorrido 3D</span>
+						<h2 class="sec-title">Explora cada ambiente</h2>
+						<p class="sec-lead">
+							Haz clic en un punto «+» y descubre por dentro cada espacio: precios,
+							características y atención personalizada.
+						</p>
+					</div>
+
+					<div class="model-stage">
+						<div class="model-viewer" id="modelViewer" role="img" aria-label="Modelo 3D del edificio">
+							<span class="model-loading">Cargando modelo 3D...</span>
+							<button class="model-exit no-print" type="button" aria-label="Volver al exterior">
+								← Volver al exterior
+							</button>
+						</div>
+						<span class="building-hint no-print model-hint-orbit">
+							Arrastre para girar · clic en un punto «+» para ver el interior
+						</span>
+						<span class="building-hint no-print model-hint-tour">
+							Arrastre para girar el cuarto · Esc o «Volver» para salir
+						</span>
+					</div>
+				</div>
+			</section>
 		</main>
 
 		<footer class="foot">
@@ -605,6 +633,342 @@ const soporteNo = [
 		font-size: 0.8rem;
 		padding: 2rem;
 		text-align: center;
+	}
+
+	.model-sec {
+		position: relative;
+		width: 100vw;
+		margin-inline: calc(50% - 50vw);
+		height: 220vh;
+		border-top: 1px solid var(--line-soft);
+	}
+	.model-pin {
+		position: relative;
+		height: 100vh;
+		width: 100vw;
+		overflow: hidden;
+	}
+	.model-sec-head {
+		position: absolute;
+		top: clamp(1.5rem, 5vh, 3.5rem);
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 4;
+		text-align: center;
+		max-width: 56ch;
+		padding-inline: var(--gutter);
+		pointer-events: none;
+		text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
+	}
+	.model-stage {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.model-stage .building-hint {
+		position: absolute;
+		bottom: clamp(1rem, 3vh, 2rem);
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 4;
+		pointer-events: none;
+		text-shadow: 0 2px 12px rgba(0, 0, 0, 0.8);
+	}
+	.model-viewer {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		background: radial-gradient(60% 70% at 50% 55%, rgba(227, 192, 116, 0.07), transparent 72%);
+		cursor: grab;
+		touch-action: pan-y;
+		overflow: hidden;
+	}
+	.model-viewer:active {
+		cursor: grabbing;
+	}
+	.model-viewer :global(canvas) {
+		display: block;
+		position: absolute;
+		inset: 0;
+		width: 100% !important;
+		height: 100% !important;
+	}
+	.model-loading,
+	.model-fallback {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		padding: 2rem;
+		text-align: center;
+		font-family: var(--mono);
+		font-size: 0.78rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--steel-dim);
+	}
+	.model-viewer.is-loaded .model-loading {
+		display: none;
+	}
+
+	:global(.room-info) {
+		position: absolute;
+		top: 50%;
+		right: clamp(1rem, 3vw, 2.5rem);
+		transform: translateY(-50%);
+		z-index: 4;
+		width: min(340px, 84vw);
+		display: none;
+		flex-direction: column;
+		gap: 0.6rem;
+		padding: 1.5rem 1.6rem;
+		background: rgba(13, 17, 26, 0.82);
+		backdrop-filter: blur(10px);
+		border: 1px solid var(--line);
+		border-radius: 8px;
+		box-shadow: 0 30px 70px -34px rgba(0, 0, 0, 0.9);
+	}
+	:global(.model-viewer.is-interior .room-info) {
+		display: flex;
+	}
+	:global(.room-tabs) {
+		display: flex;
+		gap: 0.4rem;
+		margin-bottom: 0.6rem;
+		flex-wrap: wrap;
+	}
+	:global(.room-tab) {
+		font-family: var(--mono);
+		font-size: 0.66rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--steel);
+		background: rgba(255, 255, 255, 0.04);
+		border: 1px solid var(--line-soft);
+		border-radius: 999px;
+		padding: 0.4em 0.9em;
+		cursor: pointer;
+		transition:
+			color 0.2s ease,
+			background 0.2s ease,
+			border-color 0.2s ease;
+	}
+	:global(.room-tab:hover) {
+		color: var(--ivory);
+		border-color: var(--line);
+	}
+	:global(.room-tab.is-active) {
+		color: var(--ink);
+		background: var(--brass);
+		border-color: var(--brass);
+		font-weight: 600;
+	}
+	:global(.room-eyebrow) {
+		font-family: var(--mono);
+		font-size: 0.64rem;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		color: var(--brass);
+	}
+	:global(.room-name) {
+		font-family: var(--display);
+		font-size: 1.7rem;
+		color: var(--ivory);
+		line-height: 1.1;
+		margin: 0;
+	}
+	:global(.room-meta) {
+		display: flex;
+		align-items: baseline;
+		gap: 0.8rem;
+		margin: 0.2rem 0 0.4rem;
+	}
+	:global(.room-price) {
+		font-family: var(--mono);
+		font-size: 1.5rem;
+		font-weight: 600;
+		color: var(--brass-bright);
+	}
+	:global(.room-area) {
+		font-family: var(--mono);
+		font-size: 0.8rem;
+		color: var(--steel-dim);
+		letter-spacing: 0.06em;
+	}
+	:global(.room-detalle) {
+		font-size: 0.85rem;
+		color: var(--steel);
+		margin: 0 0 0.4rem;
+	}
+	:global(.room-features) {
+		list-style: none;
+		margin: 0 0 0.4rem;
+		padding: 0;
+		display: grid;
+		gap: 0.4rem;
+	}
+	:global(.room-features li) {
+		font-size: 0.82rem;
+		color: var(--ivory);
+		padding-left: 1.2rem;
+		position: relative;
+	}
+	:global(.room-features li::before) {
+		content: '+';
+		position: absolute;
+		left: 0;
+		color: var(--brass);
+		font-family: var(--mono);
+		font-weight: 600;
+	}
+	:global(.room-cta) {
+		margin-top: 0.5rem;
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.55rem;
+		font-family: var(--mono);
+		font-size: 0.78rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		font-weight: 600;
+		color: var(--ink);
+		background: var(--brass);
+		border-radius: 4px;
+		padding: 0.8em 1.2em;
+		transition: background 0.2s ease;
+	}
+	:global(.room-cta svg) {
+		width: 18px;
+		height: 18px;
+		flex-shrink: 0;
+	}
+	:global(.room-cta:hover) {
+		background: var(--brass-bright);
+	}
+
+	/* Botón para volver al exterior: solo visible dentro del interior. */
+	.model-exit {
+		position: absolute;
+		top: 1rem;
+		left: 1rem;
+		z-index: 3;
+		display: none;
+		font-family: var(--mono);
+		font-size: 0.74rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink);
+		background: var(--brass);
+		border: none;
+		border-radius: 3px;
+		padding: 0.6em 1.1em;
+		cursor: pointer;
+		box-shadow: 0 8px 24px -10px rgba(0, 0, 0, 0.8);
+		transition: background 0.2s ease;
+	}
+	.model-exit:hover {
+		background: var(--brass-bright);
+	}
+	.model-viewer.is-interior .model-exit {
+		display: inline-block;
+	}
+
+	/* Capa de hotspots «+» sobre el modelo exterior.
+	   Se crean por JS, así que los estilos deben ser :global (los estilos
+	   scoped de Astro no aplican a elementos generados en runtime). */
+	:global(.model-hotspots) {
+		position: absolute;
+		inset: 0;
+		z-index: 2;
+		pointer-events: none;
+	}
+	:global(.model-viewer.is-interior .model-hotspots) {
+		display: none;
+	}
+	:global(.hotspot) {
+		position: absolute;
+		top: 0;
+		left: 0;
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		background: none;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		pointer-events: auto;
+		white-space: nowrap;
+	}
+	:global(.hotspot-dot) {
+		display: grid;
+		place-items: center;
+		width: 28px;
+		height: 28px;
+		flex-shrink: 0;
+		border-radius: 50%;
+		font-family: var(--mono);
+		font-size: 1.1rem;
+		font-weight: 600;
+		color: var(--ink);
+		background: var(--brass);
+		box-shadow:
+			0 0 0 6px rgba(227, 192, 116, 0.18),
+			0 6px 16px -6px rgba(0, 0, 0, 0.7);
+		transition:
+			transform 0.2s ease,
+			background 0.2s ease;
+		animation: hotspotPulse 2.4s ease-in-out infinite;
+	}
+	@keyframes hotspotPulse {
+		0%,
+		100% {
+			box-shadow:
+				0 0 0 6px rgba(227, 192, 116, 0.18),
+				0 6px 16px -6px rgba(0, 0, 0, 0.7);
+		}
+		50% {
+			box-shadow:
+				0 0 0 11px rgba(227, 192, 116, 0.06),
+				0 6px 16px -6px rgba(0, 0, 0, 0.7);
+		}
+	}
+	:global(.hotspot-label) {
+		font-family: var(--mono);
+		font-size: 0.74rem;
+		letter-spacing: 0.06em;
+		color: var(--ivory);
+		background: rgba(10, 14, 23, 0.78);
+		border: 1px solid var(--line-soft);
+		border-radius: 3px;
+		padding: 0.3em 0.7em;
+		opacity: 0;
+		transform: translateX(-6px);
+		pointer-events: none;
+		transition:
+			opacity 0.2s ease,
+			transform 0.2s ease;
+	}
+	:global(.hotspot:hover .hotspot-dot) {
+		transform: scale(1.12);
+		background: var(--brass-bright);
+	}
+	:global(.hotspot:hover .hotspot-label) {
+		opacity: 1;
+		transform: none;
+	}
+
+	/* Los hints alternan según el modo (exterior / interior). */
+	.model-hint-tour {
+		display: none;
+	}
+	.model-stage:has(.model-viewer.is-interior) .model-hint-orbit {
+		display: none;
+	}
+	.model-stage:has(.model-viewer.is-interior) .model-hint-tour {
+		display: inline;
 	}
 
 	/* Lado descriptivo */
@@ -1526,6 +1890,9 @@ const soporteNo = [
 			border-color: var(--line);
 			max-height: 380px;
 		}
+		.model-viewer {
+			max-height: 380px;
+		}
 		.building-hint {
 			display: none;
 		}
@@ -1540,8 +1907,25 @@ const soporteNo = [
 
 <script>
 	import { mountBuilding } from '../scripts/building';
+	import { mountModelViewer } from '../scripts/model-viewer';
+	import gsap from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+	gsap.registerPlugin(ScrollTrigger);
+	const modelSection = document.querySelector<HTMLElement>('[data-model-section]');
+	const modelPin = modelSection?.querySelector<HTMLElement>('.model-pin');
+	if (modelSection && modelPin && !reduce && window.matchMedia('(min-width: 768px)').matches) {
+		ScrollTrigger.create({
+			trigger: modelSection,
+			start: 'top top',
+			end: 'bottom bottom',
+			pin: modelPin,
+			pinSpacing: false,
+			anticipatePin: 1,
+		});
+	}
 
 	// ─── Edificio 3D (Three.js) ───
 	const buildingEl = document.getElementById('building3d');
@@ -1563,6 +1947,27 @@ const soporteNo = [
 			{ rootMargin: '200px' }
 		);
 		onceVisible.observe(buildingEl);
+	}
+
+	// ─── Modelo GLB del public al final ───
+	const modelEl = document.getElementById('modelViewer');
+	if (modelEl) {
+		const onceVisible = new IntersectionObserver(
+			(entries, obs) => {
+				if (entries[0].isIntersecting) {
+					obs.disconnect();
+					try {
+						mountModelViewer(modelEl, '/234.glb');
+					} catch (err) {
+						modelEl.innerHTML =
+							'<span class="model-fallback">No se pudo cargar el modelo 3D en este dispositivo.</span>';
+						console.error(err);
+					}
+				}
+			},
+			{ rootMargin: '200px' }
+		);
+		onceVisible.observe(modelEl);
 	}
 
 	// ─── Revelado al hacer scroll ───
