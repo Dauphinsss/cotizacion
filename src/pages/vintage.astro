@@ -67,7 +67,31 @@ const navLinks = [
 			<a class="v-btn v-btn-primary v-nav-cta" href={`https://wa.me/${waBase}`} target="_blank" rel="noopener">
 				<Icon name="simple-icons:whatsapp" />Asesor
 			</a>
+			<button class="v-nav-toggle" id="vNavToggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="vNavMenu">
+				<span></span><span></span><span></span>
+			</button>
 		</nav>
+
+		<!-- ══════════ MENÚ MÓVIL ══════════ -->
+		<div class="v-mobile-menu" id="vNavMenu" hidden>
+			<div class="v-mobile-backdrop" data-menu-close></div>
+			<aside class="v-mobile-panel" role="dialog" aria-modal="true" aria-label="Navegación">
+				<div class="v-mobile-head">
+					<a class="v-nav-logo" href="#top" data-menu-close>
+						<span>Vintage</span><em>Apartaments</em>
+					</a>
+					<button class="v-mobile-x" type="button" data-menu-close aria-label="Cerrar menú">
+						<Icon name="lucide:x" />
+					</button>
+				</div>
+				<nav class="v-mobile-links">
+					{navLinks.map((l) => <a href={l.href} data-menu-close>{l.t}</a>)}
+				</nav>
+				<a class="v-btn v-btn-primary v-mobile-cta" href={`https://wa.me/${waBase}`} target="_blank" rel="noopener">
+					<Icon name="simple-icons:whatsapp" />Hablar con un asesor
+				</a>
+			</aside>
+		</div>
 
 		<div id="smooth-wrapper">
 		<div id="smooth-content">
@@ -484,6 +508,121 @@ const navLinks = [
 	.v-nav-cta {
 		padding: 0.6em 1.1em;
 		font-size: 0.7rem;
+	}
+
+	/* Hamburguesa — oculta en desktop */
+	.v-nav-toggle {
+		display: none;
+		flex-direction: column;
+		justify-content: center;
+		gap: 5px;
+		width: 42px;
+		height: 42px;
+		padding: 0 9px;
+		border: 1px solid var(--line-soft);
+		border-radius: 8px;
+		background: rgba(255, 255, 255, 0.03);
+		cursor: pointer;
+	}
+	.v-nav-toggle span {
+		display: block;
+		height: 1.5px;
+		width: 100%;
+		background: var(--ivory);
+		border-radius: 2px;
+		transition:
+			transform 0.3s ease,
+			opacity 0.2s ease;
+	}
+	.v-nav-toggle[aria-expanded='true'] span:nth-child(1) {
+		transform: translateY(6.5px) rotate(45deg);
+	}
+	.v-nav-toggle[aria-expanded='true'] span:nth-child(2) {
+		opacity: 0;
+	}
+	.v-nav-toggle[aria-expanded='true'] span:nth-child(3) {
+		transform: translateY(-6.5px) rotate(-45deg);
+	}
+
+	/* ─── MENÚ MÓVIL ─── */
+	.v-mobile-menu {
+		position: fixed;
+		inset: 0;
+		z-index: 95;
+	}
+	.v-mobile-menu[hidden] {
+		display: none;
+	}
+	.v-mobile-backdrop {
+		position: absolute;
+		inset: 0;
+		background: rgba(5, 8, 13, 0.7);
+		backdrop-filter: blur(6px);
+		opacity: 0;
+		transition: opacity 0.35s ease;
+	}
+	.v-mobile-menu.is-open .v-mobile-backdrop {
+		opacity: 1;
+	}
+	.v-mobile-panel {
+		position: absolute;
+		top: 0;
+		right: 0;
+		height: 100%;
+		width: min(340px, 86vw);
+		display: flex;
+		flex-direction: column;
+		padding: 1.4rem 1.6rem 2rem;
+		background: var(--ink-2);
+		border-left: 1px solid var(--line);
+		box-shadow: -30px 0 70px -30px rgba(0, 0, 0, 0.9);
+		transform: translateX(100%);
+		transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.v-mobile-menu.is-open .v-mobile-panel {
+		transform: none;
+	}
+	.v-mobile-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		padding-bottom: 1.4rem;
+		margin-bottom: 0.6rem;
+		border-bottom: 1px solid var(--line-soft);
+	}
+	.v-mobile-x {
+		display: grid;
+		place-items: center;
+		width: 38px;
+		height: 38px;
+		border-radius: 50%;
+		border: 1px solid var(--line-soft);
+		background: rgba(255, 255, 255, 0.03);
+		color: var(--ivory);
+		cursor: pointer;
+	}
+	.v-mobile-x svg {
+		width: 19px;
+		height: 19px;
+	}
+	.v-mobile-links {
+		display: flex;
+		flex-direction: column;
+	}
+	.v-mobile-links a {
+		font-family: var(--display);
+		font-size: 1.35rem;
+		color: var(--ivory);
+		padding: 0.85rem 0;
+		border-bottom: 1px solid var(--line-soft);
+		transition: color 0.2s ease;
+	}
+	.v-mobile-links a:hover {
+		color: var(--brass-bright);
+	}
+	.v-mobile-cta {
+		margin-top: auto;
+		width: 100%;
 	}
 
 	/* ─── HERO ─── */
@@ -1793,8 +1932,13 @@ const navLinks = [
 
 	/* ─── Responsive ─── */
 	@media (max-width: 980px) {
-		.v-nav-links {
+		.v-nav-links,
+		.v-nav-cta {
 			display: none;
+		}
+		.v-nav-toggle {
+			display: flex;
+			margin-left: auto;
 		}
 	}
 	@media (max-width: 900px) {
@@ -1811,6 +1955,7 @@ const navLinks = [
 		}
 		.v-gallery {
 			grid-template-columns: repeat(2, 1fr);
+			grid-auto-rows: 170px;
 		}
 		.v-gal-item:first-child {
 			grid-column: span 2;
@@ -1825,7 +1970,7 @@ const navLinks = [
 			grid-template-columns: repeat(2, 1fr);
 		}
 	}
-	@media (max-width: 560px) {
+	@media (max-width: 640px) {
 		.v-grid,
 		.v-proceso {
 			grid-template-columns: 1fr;
@@ -1834,11 +1979,76 @@ const navLinks = [
 			margin-left: 0;
 			width: 100%;
 		}
+		.v-filtros {
+			gap: 0.9rem;
+		}
+		.v-filtro-group {
+			justify-content: center;
+		}
 		.v-hero-meta {
 			gap: 1.2rem;
 		}
 		.v-meta-sep {
 			display: none;
+		}
+		/* Galería: a una columna, primer item ya no ocupa doble */
+		.v-gallery {
+			grid-template-columns: 1fr;
+			grid-auto-rows: 220px;
+		}
+		.v-gal-item:first-child {
+			grid-column: span 1;
+			grid-row: span 1;
+		}
+		/* Highlights apilados en pares con altura cómoda */
+		.v-hl {
+			padding: 1.3rem 0.8rem;
+		}
+		.v-hl-num {
+			font-size: 1.45rem;
+		}
+		/* Modal a pantalla completa cómoda en móvil */
+		.v-modal {
+			padding: 0;
+		}
+		.v-modal-box {
+			max-height: 100vh;
+			height: 100%;
+			border-radius: 0;
+			width: 100%;
+		}
+		.v-modal-box::before {
+			inset: 6px;
+		}
+		.v-modal-media {
+			padding: 1rem;
+		}
+		.v-modal-gallery {
+			grid-template-columns: repeat(4, 1fr);
+		}
+		.v-modal-info {
+			padding: 1.4rem 1.3rem 2rem;
+		}
+		.v-modal-cta .v-btn {
+			flex: 1 1 100%;
+		}
+	}
+	@media (max-width: 420px) {
+		.v-highlights {
+			grid-template-columns: 1fr;
+		}
+		.v-hero-meta {
+			flex-direction: column;
+			gap: 1rem;
+		}
+		.v-hero-cta {
+			width: 100%;
+		}
+		.v-hero-cta .v-btn {
+			flex: 1;
+		}
+		.v-modal-specs {
+			grid-template-columns: 1fr;
 		}
 	}
 
@@ -1871,6 +2081,33 @@ const navLinks = [
 	];
 
 	const waPick = () => WHATSAPP[Math.floor(Math.random() * WHATSAPP.length)];
+
+	// ─── Menú móvil ───
+	const navToggle = document.getElementById('vNavToggle');
+	const navMenu = document.getElementById('vNavMenu');
+	const openMenu = () => {
+		if (!navMenu) return;
+		navMenu.hidden = false;
+		document.body.style.overflow = 'hidden';
+		requestAnimationFrame(() => navMenu.classList.add('is-open'));
+		navToggle?.setAttribute('aria-expanded', 'true');
+	};
+	const closeMenu = () => {
+		if (!navMenu) return;
+		navMenu.classList.remove('is-open');
+		document.body.style.overflow = '';
+		navToggle?.setAttribute('aria-expanded', 'false');
+		setTimeout(() => {
+			navMenu.hidden = true;
+		}, 400);
+	};
+	navToggle?.addEventListener('click', () => {
+		if (navMenu?.classList.contains('is-open')) closeMenu();
+		else openMenu();
+	});
+	navMenu?.querySelectorAll('[data-menu-close]').forEach((el) =>
+		el.addEventListener('click', closeMenu)
+	);
 
 	// ─── Filtros + orden ───
 	const grid = document.getElementById('vGrid');
@@ -2008,6 +2245,7 @@ const navLinks = [
 		if (e.key === 'Escape') {
 			closeLightbox();
 			closeModal();
+			closeMenu();
 		}
 	});
 
@@ -2029,15 +2267,19 @@ const navLinks = [
 		});
 
 		const navEl = document.getElementById('vNav');
-		document.querySelectorAll<HTMLAnchorElement>('.v-nav-links a, .v-nav-logo').forEach((a) => {
-			a.addEventListener('click', (e) => {
-				const href = a.getAttribute('href') || '';
-				if (!href.startsWith('#')) return;
-				e.preventDefault();
-				const tgt = href === '#top' ? 0 : href;
-				smoother.scrollTo(tgt, true, 'top 80px');
+		document
+			.querySelectorAll<HTMLAnchorElement>('.v-nav-links a, .v-nav-logo, .v-mobile-links a')
+			.forEach((a) => {
+				a.addEventListener('click', (e) => {
+					const href = a.getAttribute('href') || '';
+					if (!href.startsWith('#')) return;
+					e.preventDefault();
+					const tgt = href === '#top' ? 0 : href;
+					// El menú móvil se cierra con animación; esperamos un frame
+					// para que el scroll apunte al destino ya con el body desbloqueado.
+					requestAnimationFrame(() => smoother.scrollTo(tgt, true, 'top 80px'));
+				});
 			});
-		});
 		void navEl;
 
 		const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });

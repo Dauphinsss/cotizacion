@@ -157,7 +157,11 @@ export function mountModelViewer(container: HTMLElement, modelUrl = '/234.glb'):
 		curYaw = 0;
 		curPitch = 0;
 
-		camera.fov = 70;
+		// El fov es vertical: en pantallas verticales (celular) un fov bajo solo
+		// muestra una franja con mucho techo/piso. Lo ampliamos según el aspecto
+		// para que en portrait se vea la habitación, no solo el techo.
+		const aspect = camera.aspect || 1;
+		camera.fov = aspect < 1 ? Math.min(95, 70 / aspect) : 70;
 		camera.near = 0.01;
 		camera.far = Math.max(size.x, size.y, size.z) * 4;
 		camera.updateProjectionMatrix();
@@ -388,6 +392,12 @@ export function mountModelViewer(container: HTMLElement, modelUrl = '/234.glb'):
 		camera.aspect = rect.width / rect.height;
 		camera.updateProjectionMatrix();
 		if (current && mode === 'exterior') frameCamera();
+		// En interior, reajustar el fov vertical al nuevo aspecto (clave en celular).
+		if (current && mode === 'interior') {
+			const aspect = camera.aspect || 1;
+			camera.fov = aspect < 1 ? Math.min(95, 70 / aspect) : 70;
+			camera.updateProjectionMatrix();
+		}
 	};
 	const ro = new ResizeObserver(resize);
 	ro.observe(container);
