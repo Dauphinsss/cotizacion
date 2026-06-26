@@ -135,6 +135,7 @@ const soporteNo = [
 					</p>
 					<div class="hero-cta no-print hero-anim">
 						<a class="btn btn-primary magnetic" href="#inversion">Ver inversión</a>
+						<a class="btn btn-ghost magnetic" href="/vintage">Ver ejemplo de proyecto</a>
 						<a class="btn btn-ghost magnetic" href="#contacto">Contactar</a>
 					</div>
 				</div>
@@ -344,6 +345,34 @@ const soporteNo = [
 			</section>
 
 			<!-- ══════════ CIERRE / CONTACTO ══════════ -->
+			<section id="modelo-3d" class="model-sec" data-model-section>
+				<div class="model-pin">
+					<div class="sec-head model-sec-head">
+						<span class="sec-num">Recorrido 3D</span>
+						<h2 class="sec-title">Explora cada ambiente</h2>
+						<p class="sec-lead">
+							Haz clic en un punto «+» y descubre por dentro cada espacio: precios,
+							características y atención personalizada.
+						</p>
+					</div>
+
+					<div class="model-stage">
+						<div class="model-viewer" id="modelViewer" role="img" aria-label="Modelo 3D del edificio">
+							<span class="model-loading">Cargando modelo 3D...</span>
+							<button class="model-exit no-print" type="button" aria-label="Volver al exterior">
+								← Volver al exterior
+							</button>
+						</div>
+						<span class="building-hint no-print model-hint-orbit">
+							Arrastre para girar · clic en un punto «+» para ver el interior
+						</span>
+						<span class="building-hint no-print model-hint-tour">
+							Arrastre para girar el cuarto · Esc o «Volver» para salir
+						</span>
+					</div>
+				</div>
+			</section>
+
 			<section id="contacto" class="sec close">
 				<div class="reveal">
 					<span class="eyebrow" style="justify-content:center">Cierre</span>
@@ -395,34 +424,6 @@ const soporteNo = [
 								</div>
 							))
 						}
-					</div>
-				</div>
-			</section>
-
-			<section id="modelo-3d" class="model-sec" data-model-section>
-				<div class="model-pin">
-					<div class="sec-head model-sec-head">
-						<span class="sec-num">Recorrido 3D</span>
-						<h2 class="sec-title">Explora cada ambiente</h2>
-						<p class="sec-lead">
-							Haz clic en un punto «+» y descubre por dentro cada espacio: precios,
-							características y atención personalizada.
-						</p>
-					</div>
-
-					<div class="model-stage">
-						<div class="model-viewer" id="modelViewer" role="img" aria-label="Modelo 3D del edificio">
-							<span class="model-loading">Cargando modelo 3D...</span>
-							<button class="model-exit no-print" type="button" aria-label="Volver al exterior">
-								← Volver al exterior
-							</button>
-						</div>
-						<span class="building-hint no-print model-hint-orbit">
-							Arrastre para girar · clic en un punto «+» para ver el interior
-						</span>
-						<span class="building-hint no-print model-hint-tour">
-							Arrastre para girar el cuarto · Esc o «Volver» para salir
-						</span>
 					</div>
 				</div>
 			</section>
@@ -639,12 +640,13 @@ const soporteNo = [
 		position: relative;
 		width: 100vw;
 		margin-inline: calc(50% - 50vw);
-		height: 220vh;
-		border-top: 1px solid var(--line-soft);
+		height: 100vh;
+		scroll-snap-align: start;
+		scroll-snap-stop: always;
 	}
 	.model-pin {
 		position: relative;
-		height: 100vh;
+		height: 100%;
 		width: 100vw;
 		overflow: hidden;
 	}
@@ -1908,24 +1910,8 @@ const soporteNo = [
 <script>
 	import { mountBuilding } from '../scripts/building';
 	import { mountModelViewer } from '../scripts/model-viewer';
-	import gsap from 'gsap';
-	import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-	gsap.registerPlugin(ScrollTrigger);
-	const modelSection = document.querySelector<HTMLElement>('[data-model-section]');
-	const modelPin = modelSection?.querySelector<HTMLElement>('.model-pin');
-	if (modelSection && modelPin && !reduce && window.matchMedia('(min-width: 768px)').matches) {
-		ScrollTrigger.create({
-			trigger: modelSection,
-			start: 'top top',
-			end: 'bottom bottom',
-			pin: modelPin,
-			pinSpacing: false,
-			anticipatePin: 1,
-		});
-	}
 
 	// ─── Edificio 3D (Three.js) ───
 	const buildingEl = document.getElementById('building3d');

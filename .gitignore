@@ -1,6 +1,12 @@
 # modelos originales sin comprimir (respaldos, no usados en la web)
 public/*.original.glb
 
+# imagenes vintage originales (solo se usan las optimizadas en /opt)
+public/vintage/*.PNG
+public/vintage/feature-edificio/
+public/vintage/fotos-departamento-interno/
+public/vintage/departamentos-planos/
+
 # artefactos de pruebas (playwright)
 .playwright-cli/
 test-results/

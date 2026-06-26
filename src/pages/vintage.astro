@@ -1,0 +1,2199 @@
+---
+import { Icon } from 'astro-icon/components';
+import Layout from '../layouts/Layout.astro';
+import { PROYECTO, DEPTOS, AMENIDADES, INTERIORES, EXTERIOR, WHATSAPP } from '../data/vintage';
+
+const fmtBs = (n: number) => 'Bs. ' + n.toLocaleString('es-BO');
+
+const estadoLabel: Record<string, string> = {
+	disponible: 'Disponible',
+	reservado: 'Reservado',
+	vendido: 'Vendido',
+};
+
+const resumen = {
+	disponible: DEPTOS.filter((d) => d.estado === 'disponible').length,
+	reservado: DEPTOS.filter((d) => d.estado === 'reservado').length,
+	vendido: DEPTOS.filter((d) => d.estado === 'vendido').length,
+};
+
+const deptosJson = DEPTOS.map((d) => ({
+	...d,
+	precioFmt: fmtBs(d.precio),
+	inicialFmt: fmtBs(Math.round((d.precio * 0.2) / 100) * 100),
+	estadoLabel: estadoLabel[d.estado],
+}));
+
+const waBase = WHATSAPP[0];
+
+const desde = Math.min(...DEPTOS.map((d) => d.precio));
+const minM2 = Math.min(...DEPTOS.map((d) => d.m2));
+const maxM2 = Math.max(...DEPTOS.map((d) => d.m2));
+const tipologias = new Set(DEPTOS.map((d) => d.tipo.split('·')[0].trim())).size;
+
+const highlights = [
+	{ icon: 'lucide:building-2', n: PROYECTO.pisos, suf: '', label: 'Pisos de altura' },
+	{ icon: 'lucide:layout-grid', n: tipologias, suf: '', label: 'Tipologías' },
+	{ icon: 'lucide:maximize-2', n: minM2, suf: ` – ${maxM2} m²`, label: 'Superficies', raw: true },
+	{ icon: 'lucide:bed-double', n: 1, suf: '00%', label: 'Listo para Airbnb' },
+];
+
+const proceso = [
+	{ n: '01', icon: 'lucide:search', t: 'Elige tu departamento', d: 'Explora las tipologías, revisa planos, precios y disponibilidad en tiempo real.' },
+	{ n: '02', icon: 'lucide:calendar-check', t: 'Agenda tu visita', d: 'Coordina con un asesor y conoce el edificio y los acabados en persona.' },
+	{ n: '03', icon: 'lucide:file-signature', t: 'Reserva con la inicial', d: 'Asegura tu unidad con la cuota inicial (desde el 20%) y firma el contrato.' },
+	{ n: '04', icon: 'lucide:key-round', t: 'Financia y recibe llaves', d: 'Planes de financiamiento a tu medida hasta la entrega de tu nuevo hogar.' },
+];
+
+const navLinks = [
+	{ href: '#amenidades', t: 'El edificio' },
+	{ href: '#galeria', t: 'Interiores' },
+	{ href: '#departamentos', t: 'Departamentos' },
+	{ href: '#ubicacion', t: 'Ubicación' },
+	{ href: '#proceso', t: 'Cómo comprar' },
+];
+---
+
+<Layout title="Vintage Apartaments — Departamentos en venta">
+	<div class="v-page">
+		<!-- ══════════ NAV ══════════ -->
+		<nav class="v-nav" id="vNav">
+			<a class="v-nav-logo" href="#top">
+				<span>Vintage</span><em>Apartaments</em>
+			</a>
+			<div class="v-nav-links">
+				{navLinks.map((l) => <a href={l.href}>{l.t}</a>)}
+			</div>
+			<a class="v-btn v-btn-primary v-nav-cta" href={`https://wa.me/${waBase}`} target="_blank" rel="noopener">
+				<Icon name="simple-icons:whatsapp" />Asesor
+			</a>
+		</nav>
+
+		<div id="smooth-wrapper">
+		<div id="smooth-content">
+
+		<!-- ══════════ HERO ══════════ -->
+		<header class="v-hero" id="top">
+			<div class="v-hero-bg" id="vHeroBg" style={`background-image:url('${EXTERIOR[0]}')`}></div>
+			<div class="v-hero-sunburst" aria-hidden="true"></div>
+			<div class="v-hero-grain"></div>
+			<div class="v-hero-inner">
+				<span class="v-eyebrow v-deco-rule v-hero-line">{PROYECTO.ciudad}</span>
+				<h1 class="v-hero-title">
+					<span class="v-word">Vintage</span>
+					<span class="v-word v-word-em">Apartaments</span>
+				</h1>
+				<span class="v-hero-est v-hero-line">— Est. MMXXVI —</span>
+				<p class="v-hero-sub v-hero-line">
+					Vivir con estilo en el corazón de la ciudad. Departamentos de diseño
+					industrial-vintage, amenidades premium y vista panorámica.
+				</p>
+				<div class="v-hero-cta v-hero-line">
+					<a class="v-btn v-btn-primary" href="#departamentos">Ver departamentos</a>
+					<a class="v-btn v-btn-ghost" href={`https://wa.me/${waBase}`} target="_blank" rel="noopener">
+						<Icon name="simple-icons:whatsapp" />Hablar con un asesor
+					</a>
+				</div>
+			</div>
+			<div class="v-hero-meta v-hero-line">
+				<div><b>Desde</b><span>{fmtBs(desde)}</span></div>
+				<div class="v-meta-sep" aria-hidden="true"></div>
+				<div><b>Entrega</b><span>Llave en mano</span></div>
+				<div class="v-meta-sep" aria-hidden="true"></div>
+				<div><b>Ubicación</b><span>{PROYECTO.ubicacion}</span></div>
+			</div>
+			<div class="v-hero-scroll" aria-hidden="true"><Icon name="lucide:chevron-down" /></div>
+		</header>
+
+		<!-- ══════════ HIGHLIGHTS ══════════ -->
+		<section class="v-highlights" id="vHighlights">
+			{
+				highlights.map((h) => (
+					<div class="v-hl reveal">
+						<span class="v-hl-icon"><Icon name={h.icon} /></span>
+						<span class="v-hl-num" data-count={h.n} data-suf={h.suf} data-raw={h.raw ? '1' : ''}>
+							{h.raw ? `${h.n}${h.suf}` : `${h.n}${h.suf}`}
+						</span>
+						<span class="v-hl-label">{h.label}</span>
+					</div>
+				))
+			}
+		</section>
+
+		<main class="v-main">
+			<!-- ══════════ AMENIDADES ══════════ -->
+			<section class="v-sec" id="amenidades">
+				<div class="v-sec-head reveal">
+					<span class="v-sec-num"><i>I</i>El edificio</span>
+					<h2 class="v-sec-title">Amenidades que marcan la diferencia</h2>
+					<p class="v-sec-lead">
+						Espacios pensados para vivir mejor: descanso, trabajo, ejercicio y comunidad,
+						todo dentro de tu edificio.
+					</p>
+				</div>
+				<div class="v-amen-list">
+					{
+						AMENIDADES.map((a, i) => (
+							<article class={`v-amen-row reveal ${i % 2 ? 'is-rev' : ''}`}>
+								<button class="v-amen-media" data-lightbox={a.img} type="button">
+									<img src={a.img} alt={a.t} loading="lazy" />
+									<span class="v-amen-index">0{i + 1}</span>
+									<span class="v-amen-view"><Icon name="lucide:maximize-2" />Ver ambiente</span>
+								</button>
+								<div class="v-amen-text">
+									<span class="v-amen-icon"><Icon name={a.icon} /></span>
+									<h3>{a.t}</h3>
+									<p>{a.d}</p>
+								</div>
+							</article>
+						))
+					}
+				</div>
+			</section>
+
+			<!-- ══════════ GALERÍA INTERIOR ══════════ -->
+			<section class="v-sec" id="galeria">
+				<div class="v-sec-head reveal">
+					<span class="v-sec-num"><i>II</i>Así se vive</span>
+					<h2 class="v-sec-title">Interiores de diseño</h2>
+					<p class="v-sec-lead">Acabados de primera, ladrillo visto y luz natural en cada ambiente.</p>
+				</div>
+				<div class="v-gallery">
+					{
+						INTERIORES.map((f) => (
+							<button class="v-gal-item reveal" data-lightbox={f.img} type="button">
+								<img src={f.img} alt={f.t} loading="lazy" />
+								<span class="v-gal-cap">{f.t}</span>
+							</button>
+						))
+					}
+				</div>
+			</section>
+
+			<!-- ══════════ CATÁLOGO ══════════ -->
+			<section class="v-sec" id="departamentos">
+				<div class="v-sec-head reveal">
+					<span class="v-sec-num"><i>III</i>Departamentos</span>
+					<h2 class="v-sec-title">Encuentra tu espacio</h2>
+					<p class="v-sec-lead">
+						{DEPTOS.length} tipologías disponibles, desde monoambientes hasta departamentos de
+						esquina de 98 m². Filtra y elige el tuyo.
+					</p>
+				</div>
+
+				<div class="v-resumen reveal">
+					<span><b class="dot disponible"></b>{resumen.disponible} disponibles</span>
+					<span><b class="dot reservado"></b>{resumen.reservado} reservados</span>
+					<span><b class="dot vendido"></b>{resumen.vendido} vendidos</span>
+				</div>
+
+				<div class="v-filtros reveal" id="vFiltros">
+					<div class="v-filtro-group" data-filter="estado">
+						<button class="v-chip is-active" data-val="todos">Todos</button>
+						<button class="v-chip" data-val="disponible">Disponibles</button>
+						<button class="v-chip" data-val="reservado">Reservados</button>
+						<button class="v-chip" data-val="vendido">Vendidos</button>
+					</div>
+					<div class="v-filtro-group" data-filter="dorm">
+						<button class="v-chip is-active" data-val="todos">Todos</button>
+						<button class="v-chip" data-val="1">1 dorm.</button>
+						<button class="v-chip" data-val="2">2 dorm.</button>
+					</div>
+					<select class="v-orden" id="vOrden" aria-label="Ordenar">
+						<option value="m2">Ordenar: tamaño ↑</option>
+						<option value="m2-desc">Tamaño ↓</option>
+						<option value="precio">Precio ↑</option>
+						<option value="precio-desc">Precio ↓</option>
+					</select>
+				</div>
+
+				<div class="v-grid" id="vGrid">
+					{
+						deptosJson.map((d, i) => (
+							<button
+								class={`v-card reveal estado-${d.estado}`}
+								type="button"
+								data-index={i}
+								data-estado={d.estado}
+								data-dorm={d.dormitorios}
+								data-m2={d.m2}
+								data-precio={d.precio}
+							>
+								<div class="v-card-img">
+									<img src={d.plano} alt={`Plano ${d.tipo}`} loading="lazy" />
+									<span class={`v-badge ${d.estado}`}>{d.estadoLabel}</span>
+									{d.destacado && <span class="v-badge-top">Destacado</span>}
+									<span class="v-card-hover">
+										<span><Icon name="lucide:eye" />Ver detalle</span>
+									</span>
+								</div>
+								<div class="v-card-body">
+									<h3 class="v-card-tipo">{d.tipo}</h3>
+									<div class="v-card-specs">
+										<span><Icon name="lucide:maximize-2" />{d.m2} m²</span>
+										<span><Icon name="lucide:bed-double" />{d.dormitorios} dorm.</span>
+										<span><Icon name="lucide:bath" />{d.banos} baño</span>
+									</div>
+									<div class="v-card-foot">
+										<span class="v-card-precio">{d.precioFmt}</span>
+										<span class="v-card-piso">Pisos {d.pisosTexto}</span>
+									</div>
+								</div>
+							</button>
+						))
+					}
+					<p class="v-empty" id="vEmpty" hidden>No hay departamentos con esos filtros.</p>
+				</div>
+			</section>
+
+			<!-- ══════════ UBICACIÓN ══════════ -->
+			<section class="v-sec" id="ubicacion">
+				<div class="v-sec-head reveal">
+					<span class="v-sec-num"><i>IV</i>Ubicación</span>
+					<h2 class="v-sec-title">En el corazón de la ciudad</h2>
+					<p class="v-sec-lead">
+						{PROYECTO.ubicacion} — {PROYECTO.ciudad}. A pasos de todo lo que importa.
+					</p>
+				</div>
+				<div class="v-ubic">
+					<div class="v-ubic-map reveal">
+						<iframe
+							title="Mapa Vintage Apartaments"
+							src="https://www.google.com/maps?q=Cochabamba%20Bolivia&output=embed"
+							loading="lazy"
+							referrerpolicy="no-referrer-when-downgrade"
+						></iframe>
+					</div>
+					<div class="v-ubic-info reveal">
+						<div class="v-ubic-addr">
+							<Icon name="lucide:map-pin" />
+							<div>
+								<b>{PROYECTO.ubicacion}</b>
+								<span>{PROYECTO.ciudad}</span>
+							</div>
+						</div>
+						<ul class="v-poi">
+							<li><Icon name="lucide:shopping-bag" />Centros comerciales a 5 min</li>
+							<li><Icon name="lucide:graduation-cap" />Universidades y colegios cercanos</li>
+							<li><Icon name="lucide:trees" />Parques y áreas verdes</li>
+							<li><Icon name="lucide:utensils" />Restaurantes y cafés</li>
+							<li><Icon name="lucide:bus" />Transporte y vías principales</li>
+						</ul>
+					</div>
+				</div>
+			</section>
+
+			<!-- ══════════ PROCESO ══════════ -->
+			<section class="v-sec" id="proceso">
+				<div class="v-sec-head reveal">
+					<span class="v-sec-num"><i>V</i>Cómo comprar</span>
+					<h2 class="v-sec-title">De la visita a las llaves</h2>
+					<p class="v-sec-lead">
+						Un proceso claro y acompañado, con planes de financiamiento pensados para ti.
+					</p>
+				</div>
+				<div class="v-proceso">
+					{
+						proceso.map((p) => (
+							<article class="v-paso reveal">
+								<span class="v-paso-n">{p.n}</span>
+								<span class="v-paso-icon"><Icon name={p.icon} /></span>
+								<h3>{p.t}</h3>
+								<p>{p.d}</p>
+							</article>
+						))
+					}
+				</div>
+			</section>
+
+			<!-- ══════════ CIERRE ══════════ -->
+			<section class="v-sec v-close">
+				<div class="reveal">
+					<span class="v-eyebrow" style="justify-content:center">Vintage Apartaments</span>
+					<h2 class="v-close-title">Tu próximo hogar te está esperando</h2>
+					<p class="v-close-text">
+						Agenda una visita o consulta disponibilidad y precios actualizados con uno de
+						nuestros asesores.
+					</p>
+					<a
+						class="v-btn v-btn-primary v-btn-lg"
+						href={`https://wa.me/${waBase}?text=${encodeURIComponent('Hola, me interesa Vintage Apartaments. ¿Me dan más información?')}`}
+						target="_blank"
+						rel="noopener"
+					>
+						<Icon name="simple-icons:whatsapp" />Contactar por WhatsApp
+					</a>
+				</div>
+			</section>
+		</main>
+
+		<footer class="v-foot">
+			<span>{PROYECTO.nombre}</span>
+			<span class="v-foot-dot">·</span>
+			<span>{PROYECTO.ubicacion}</span>
+			<span class="v-foot-dot">·</span>
+			<a href="/">← Volver a la propuesta</a>
+		</footer>
+
+		</div><!-- /#smooth-content -->
+		</div><!-- /#smooth-wrapper -->
+
+		<!-- ══════════ MODAL DETALLE ══════════ -->
+		<div class="v-modal" id="vModal" hidden>
+			<div class="v-modal-backdrop" data-close></div>
+			<div class="v-modal-box" role="dialog" aria-modal="true" aria-labelledby="vModalTipo">
+				<button class="v-modal-close" type="button" data-close aria-label="Cerrar">
+					<Icon name="lucide:x" />
+				</button>
+				<div class="v-modal-grid">
+					<div class="v-modal-media">
+						<img class="v-modal-plano" id="vModalPlano" src="" alt="Plano del departamento" />
+						<div class="v-modal-gallery" id="vModalGallery"></div>
+					</div>
+					<div class="v-modal-info">
+						<span class={'v-badge'} id="vModalEstado"></span>
+						<h3 class="v-modal-tipo" id="vModalTipo"></h3>
+						<div class="v-modal-precio" id="vModalPrecio"></div>
+						<p class="v-modal-inicial" id="vModalInicial"></p>
+						<div class="v-modal-specs" id="vModalSpecs"></div>
+						<ul class="v-modal-features" id="vModalFeatures"></ul>
+						<div class="v-modal-cta">
+							<a class="v-btn v-btn-primary" id="vModalWa" href="#" target="_blank" rel="noopener">
+								<Icon name="simple-icons:whatsapp" />Consultar
+							</a>
+							<a class="v-btn v-btn-ghost" id="vModalVisita" href="#" target="_blank" rel="noopener">
+								<Icon name="lucide:calendar-check" />Agendar visita
+							</a>
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+
+		<!-- Lightbox simple -->
+		<div class="v-lightbox" id="vLightbox" hidden>
+			<button class="v-lightbox-close" type="button" data-lbclose aria-label="Cerrar">
+				<Icon name="lucide:x" />
+			</button>
+			<img id="vLightboxImg" src="" alt="" />
+		</div>
+	</div>
+</Layout>
+
+<style>
+	/* ScrollSmoother controla el scroll: desactivar snap/smooth nativos. */
+	:global(html) {
+		scroll-snap-type: none !important;
+		scroll-behavior: auto !important;
+	}
+
+	/* En esta página las animaciones las controla GSAP, no el .is-in global. */
+	.reveal {
+		opacity: 1;
+		transform: none;
+		filter: none;
+	}
+
+	.v-page {
+		--vmax: 1320px;
+	}
+
+	.v-eyebrow {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.6rem;
+		font-family: var(--mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.22em;
+		text-transform: uppercase;
+		color: var(--brass);
+	}
+
+	/* ─── NAV ─── */
+	.v-nav {
+		position: fixed;
+		top: 0;
+		left: 0;
+		right: 0;
+		z-index: 90;
+		display: flex;
+		align-items: center;
+		gap: 1.5rem;
+		padding: 0.9rem var(--gutter);
+		transition:
+			background 0.4s ease,
+			border-color 0.4s ease,
+			padding 0.4s ease;
+		border-bottom: 1px solid transparent;
+	}
+	.v-nav.is-stuck {
+		background: rgba(10, 14, 23, 0.82);
+		backdrop-filter: blur(12px);
+		border-bottom-color: var(--line-soft);
+		padding-block: 0.7rem;
+	}
+	.v-nav-logo {
+		display: flex;
+		flex-direction: column;
+		line-height: 1;
+		font-family: var(--display);
+		color: var(--ivory);
+	}
+	.v-nav-logo span {
+		font-size: 1.15rem;
+		letter-spacing: 0.02em;
+	}
+	.v-nav-logo em {
+		font-style: normal;
+		font-family: var(--mono);
+		font-size: 0.56rem;
+		letter-spacing: 0.32em;
+		text-transform: uppercase;
+		color: var(--brass);
+	}
+	.v-nav-links {
+		display: flex;
+		gap: 1.6rem;
+		margin-left: auto;
+	}
+	.v-nav-links a {
+		font-family: var(--mono);
+		font-size: 0.74rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		color: var(--steel);
+		position: relative;
+		transition: color 0.2s ease;
+	}
+	.v-nav-links a::after {
+		content: '';
+		position: absolute;
+		left: 0;
+		bottom: -5px;
+		width: 0;
+		height: 1px;
+		background: var(--brass);
+		transition: width 0.3s ease;
+	}
+	.v-nav-links a:hover {
+		color: var(--ivory);
+	}
+	.v-nav-links a:hover::after {
+		width: 100%;
+	}
+	.v-nav-cta {
+		padding: 0.6em 1.1em;
+		font-size: 0.7rem;
+	}
+
+	/* ─── HERO ─── */
+	.v-hero {
+		position: relative;
+		min-height: 100vh;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		padding: 0 var(--gutter);
+		overflow: hidden;
+	}
+	.v-hero-bg {
+		position: absolute;
+		inset: -8% 0;
+		background-size: cover;
+		background-position: center;
+		will-change: transform;
+		z-index: 0;
+	}
+	.v-hero-bg::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		background: linear-gradient(
+			to bottom,
+			rgba(10, 14, 23, 0.5),
+			rgba(10, 14, 23, 0.72) 65%,
+			var(--ink)
+		);
+	}
+	.v-hero-grain {
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		background: radial-gradient(120% 80% at 50% 100%, rgba(201, 162, 75, 0.08), transparent 60%);
+		pointer-events: none;
+	}
+	/* Firma art déco: sunburst dorado tras el título */
+	.v-hero-sunburst {
+		position: absolute;
+		top: 42%;
+		left: 50%;
+		width: min(900px, 120vw);
+		height: min(900px, 120vw);
+		transform: translate(-50%, -50%);
+		z-index: 1;
+		background: repeating-conic-gradient(
+			from 0deg at 50% 50%,
+			rgba(201, 162, 75, 0.09) 0deg 1.4deg,
+			transparent 1.4deg 9deg
+		);
+		-webkit-mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+		mask-image: radial-gradient(circle, #000 0%, transparent 62%);
+		pointer-events: none;
+	}
+	.v-hero-inner {
+		position: relative;
+		z-index: 2;
+		max-width: var(--vmax);
+		margin-inline: auto;
+		width: 100%;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+	}
+	.v-deco-rule {
+		display: inline-flex;
+		align-items: center;
+		gap: 1rem;
+	}
+	.v-deco-rule::before,
+	.v-deco-rule::after {
+		content: '';
+		width: clamp(28px, 6vw, 64px);
+		height: 1px;
+		background: linear-gradient(90deg, transparent, var(--brass));
+	}
+	.v-deco-rule::after {
+		background: linear-gradient(90deg, var(--brass), transparent);
+	}
+	.v-hero-title {
+		font-family: var(--display);
+		font-size: clamp(2.8rem, 9vw, 6.5rem);
+		line-height: 0.96;
+		margin: 1.3rem 0 0.6rem;
+		color: var(--ivory);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	.v-word {
+		display: inline-block;
+	}
+	.v-hero-title .v-word:first-child {
+		font-size: 0.42em;
+		letter-spacing: 0.42em;
+		text-transform: uppercase;
+		text-indent: 0.42em;
+		color: var(--ivory);
+		margin-bottom: 0.15em;
+	}
+	.v-word-em {
+		font-style: italic;
+		color: var(--brass-bright);
+		letter-spacing: -0.01em;
+	}
+	.v-hero-est {
+		font-family: var(--mono);
+		font-size: 0.74rem;
+		letter-spacing: 0.3em;
+		text-transform: uppercase;
+		color: var(--brass);
+		margin-bottom: 1.6rem;
+	}
+	.v-hero-sub {
+		max-width: 50ch;
+		font-size: clamp(1.02rem, 1.5vw, 1.22rem);
+		color: var(--ivory);
+		opacity: 0.85;
+		line-height: 1.65;
+	}
+	.v-hero-cta {
+		display: flex;
+		gap: 0.9rem;
+		flex-wrap: wrap;
+		justify-content: center;
+		margin-top: 2.2rem;
+	}
+	.v-hero-meta {
+		position: relative;
+		z-index: 2;
+		max-width: var(--vmax);
+		margin: 2.8rem auto 0;
+		width: 100%;
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		align-items: center;
+		gap: 2rem;
+		padding-top: 1.8rem;
+		border-top: 1px solid var(--line-soft);
+	}
+	.v-hero-meta > div:not(.v-meta-sep) {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		gap: 0.3rem;
+	}
+	.v-meta-sep {
+		width: 7px;
+		height: 7px;
+		transform: rotate(45deg);
+		border: 1px solid var(--brass);
+	}
+	.v-hero-meta b {
+		font-family: var(--mono);
+		font-size: 0.64rem;
+		letter-spacing: 0.18em;
+		text-transform: uppercase;
+		color: var(--brass);
+		font-weight: 500;
+	}
+	.v-hero-meta span {
+		font-family: var(--display);
+		font-size: 1.1rem;
+		color: var(--ivory);
+	}
+	.v-hero-scroll {
+		position: absolute;
+		bottom: 1.5rem;
+		left: 50%;
+		transform: translateX(-50%);
+		z-index: 2;
+		color: var(--ivory);
+		opacity: 0.5;
+		animation: vBounce 2s ease-in-out infinite;
+	}
+	.v-hero-scroll svg {
+		width: 28px;
+		height: 28px;
+	}
+	@keyframes vBounce {
+		0%,
+		100% {
+			transform: translate(-50%, 0);
+		}
+		50% {
+			transform: translate(-50%, 8px);
+		}
+	}
+
+	/* ─── Highlights ─── */
+	.v-highlights {
+		max-width: var(--vmax);
+		margin: -3rem auto 0;
+		position: relative;
+		z-index: 5;
+		padding: 1.8rem var(--gutter);
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 1px;
+		background: var(--line-soft);
+		border: 1px solid var(--line-soft);
+		border-radius: 12px;
+		overflow: hidden;
+		box-shadow: 0 30px 70px -40px rgba(0, 0, 0, 0.9);
+	}
+	.v-hl {
+		background: var(--surface);
+		padding: 1.6rem 1.2rem;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		text-align: center;
+		gap: 0.4rem;
+		transition: background 0.3s ease;
+	}
+	.v-hl:hover {
+		background: var(--surface-2);
+	}
+	.v-hl-icon {
+		color: var(--brass-bright);
+		transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.v-hl:hover .v-hl-icon {
+		transform: translateY(-3px) scale(1.12);
+	}
+	.v-hl-icon svg {
+		width: 24px;
+		height: 24px;
+	}
+	.v-hl-num {
+		font-family: var(--mono);
+		font-size: 1.7rem;
+		font-weight: 600;
+		color: var(--ivory);
+		line-height: 1;
+	}
+	.v-hl-label {
+		font-family: var(--mono);
+		font-size: 0.68rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--steel-dim);
+	}
+
+	/* ─── Botones ─── */
+	.v-btn {
+		position: relative;
+		overflow: hidden;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.5rem;
+		font-family: var(--mono);
+		font-size: 0.78rem;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+		font-weight: 600;
+		padding: 0.85em 1.6em;
+		border-radius: 3px;
+		cursor: pointer;
+		transition:
+			transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+			background 0.2s ease,
+			border-color 0.2s ease,
+			color 0.2s ease,
+			box-shadow 0.3s ease;
+		border: 1px solid transparent;
+	}
+	.v-btn::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: -120%;
+		width: 55%;
+		height: 100%;
+		background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.4), transparent);
+		transform: skewX(-18deg);
+		transition: left 0.6s ease;
+	}
+	.v-btn:hover::before {
+		left: 150%;
+	}
+	.v-btn svg {
+		width: 17px;
+		height: 17px;
+	}
+	.v-btn:hover {
+		transform: translateY(-3px);
+	}
+	.v-btn-primary {
+		background: var(--brass);
+		color: var(--ink);
+	}
+	.v-btn-primary:hover {
+		background: var(--brass-bright);
+		box-shadow: 0 12px 30px -10px rgba(227, 192, 116, 0.55);
+	}
+	.v-btn-ghost {
+		border-color: var(--line);
+		color: var(--ivory);
+	}
+	.v-btn-ghost:hover {
+		border-color: var(--brass);
+		color: var(--brass-bright);
+	}
+	.v-btn-lg {
+		font-size: 0.85rem;
+		padding: 1.05em 2.2em;
+		margin-top: 1.6rem;
+	}
+
+	/* ─── Secciones ─── */
+	.v-main {
+		max-width: var(--vmax);
+		margin-inline: auto;
+		padding-inline: var(--gutter);
+	}
+	.v-sec {
+		padding-block: clamp(3.5rem, 9vh, 6rem);
+		border-top: 1px solid var(--line-soft);
+	}
+	.v-sec:first-child {
+		border-top: none;
+	}
+	.v-sec-head {
+		max-width: 60ch;
+		margin: 0 auto 3rem;
+		text-align: center;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+	.v-sec-num {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.7rem;
+		font-family: var(--mono);
+		font-size: 0.7rem;
+		letter-spacing: 0.32em;
+		text-transform: uppercase;
+		color: var(--brass);
+		margin-bottom: 1.1rem;
+	}
+	.v-sec-num i {
+		display: inline-grid;
+		place-items: center;
+		width: 30px;
+		height: 30px;
+		border: 1px solid var(--brass);
+		border-radius: 50%;
+		font-style: normal;
+		font-family: var(--display);
+		font-size: 0.78rem;
+		letter-spacing: 0;
+		color: var(--brass-bright);
+		box-shadow: inset 0 0 0 3px rgba(201, 162, 75, 0.12);
+	}
+	.v-sec-title {
+		position: relative;
+		font-family: var(--display);
+		font-size: clamp(2rem, 4.5vw, 3.1rem);
+		color: var(--ivory);
+		line-height: 1.1;
+		padding-bottom: 1.2rem;
+	}
+	/* Divisor ornamental art déco: línea + rombo central */
+	.v-sec-title::after {
+		content: '';
+		position: absolute;
+		left: 50%;
+		bottom: 0;
+		transform: translateX(-50%);
+		width: 120px;
+		height: 9px;
+		background:
+			linear-gradient(var(--brass), var(--brass)) center/100% 1px no-repeat,
+			linear-gradient(45deg, transparent 44%, var(--brass-bright) 44% 56%, transparent 56%)
+				center/9px 9px no-repeat;
+	}
+	.v-sec-lead {
+		margin-top: 1.2rem;
+		color: var(--steel);
+		font-size: 1.05rem;
+		line-height: 1.6;
+	}
+
+	/* ─── Amenidades (editorial alternado) ─── */
+	.v-amen-list {
+		display: flex;
+		flex-direction: column;
+		gap: clamp(2rem, 5vh, 4rem);
+	}
+	.v-amen-row {
+		display: grid;
+		grid-template-columns: 1.25fr 1fr;
+		gap: clamp(1.5rem, 4vw, 3.5rem);
+		align-items: center;
+	}
+	.v-amen-row.is-rev {
+		direction: rtl;
+	}
+	.v-amen-row.is-rev > * {
+		direction: ltr;
+	}
+	.v-amen-media {
+		position: relative;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		overflow: hidden;
+		border-radius: 14px;
+		aspect-ratio: 16 / 10;
+		background: var(--surface);
+	}
+	.v-amen-media img {
+		width: 100%;
+		height: 120%;
+		object-fit: cover;
+		display: block;
+		will-change: transform, filter;
+		filter: saturate(0.92) brightness(0.96);
+		transition: filter 0.6s ease;
+	}
+	.v-amen-media:hover img {
+		filter: saturate(1.08) brightness(1.04);
+	}
+	/* Velo oscuro que se aclara al hover */
+	.v-amen-media::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		z-index: 1;
+		background: linear-gradient(160deg, rgba(10, 14, 23, 0.45), rgba(10, 14, 23, 0.15));
+		opacity: 1;
+		transition: opacity 0.6s ease;
+		pointer-events: none;
+	}
+	.v-amen-media:hover::before {
+		opacity: 0.35;
+	}
+	/* Marco déco dorado que se dibuja al hover */
+	.v-amen-media::after {
+		content: '';
+		position: absolute;
+		inset: 14px;
+		z-index: 2;
+		border: 1px solid rgba(227, 192, 116, 0);
+		border-radius: 6px;
+		transform: scale(1.04);
+		transition:
+			border-color 0.5s ease,
+			transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+		pointer-events: none;
+	}
+	.v-amen-media:hover::after {
+		border-color: rgba(227, 192, 116, 0.75);
+		transform: scale(1);
+	}
+	/* Etiqueta "Ver ambiente" que sube al hover */
+	.v-amen-view {
+		position: absolute;
+		right: 1rem;
+		bottom: 1rem;
+		z-index: 3;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-family: var(--mono);
+		font-size: 0.66rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--ink);
+		background: var(--brass);
+		padding: 0.5em 0.9em;
+		border-radius: 999px;
+		opacity: 0;
+		transform: translateY(12px);
+		transition:
+			opacity 0.4s ease,
+			transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+		pointer-events: none;
+	}
+	.v-amen-view svg {
+		width: 13px;
+		height: 13px;
+	}
+	.v-amen-media:hover .v-amen-view {
+		opacity: 1;
+		transform: translateY(0);
+	}
+	.v-amen-index {
+		position: absolute;
+		left: 1rem;
+		bottom: 0.6rem;
+		z-index: 3;
+		font-family: var(--display);
+		font-style: italic;
+		font-size: 3rem;
+		color: var(--ivory);
+		opacity: 0.85;
+		text-shadow: 0 4px 20px rgba(0, 0, 0, 0.6);
+		transition:
+			color 0.4s ease,
+			transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.v-amen-media:hover .v-amen-index {
+		color: var(--brass-bright);
+		transform: translateY(-4px) scale(1.05);
+	}
+	.v-amen-text {
+		max-width: 40ch;
+	}
+	.v-amen-icon {
+		display: inline-grid;
+		place-items: center;
+		width: 46px;
+		height: 46px;
+		border-radius: 11px;
+		margin-bottom: 1rem;
+		background: linear-gradient(150deg, rgba(201, 162, 75, 0.2), rgba(201, 162, 75, 0.05));
+		border: 1px solid var(--line);
+		color: var(--brass-bright);
+	}
+	.v-amen-icon svg {
+		width: 22px;
+		height: 22px;
+	}
+	.v-amen-text h3 {
+		font-family: var(--display);
+		font-size: clamp(1.5rem, 3vw, 2.1rem);
+		color: var(--brass-bright);
+		margin: 0 0 0.7rem;
+		line-height: 1.1;
+	}
+	.v-amen-text p {
+		font-size: 1.02rem;
+		color: var(--steel);
+		margin: 0;
+		line-height: 1.65;
+	}
+
+	/* ─── Galería ─── */
+	.v-gallery {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		grid-auto-rows: 200px;
+		gap: 0.8rem;
+	}
+	.v-gal-item {
+		position: relative;
+		border: none;
+		padding: 0;
+		cursor: pointer;
+		overflow: hidden;
+		border-radius: 8px;
+		background: var(--surface);
+	}
+	.v-gal-item:first-child {
+		grid-column: span 2;
+		grid-row: span 2;
+	}
+	.v-gal-item img {
+		width: 100%;
+		height: 120%;
+		object-fit: cover;
+		display: block;
+		will-change: transform;
+	}
+	.v-gal-item::after {
+		content: '';
+		position: absolute;
+		inset: 0;
+		box-shadow: inset 0 0 0 0 var(--brass);
+		border-radius: 8px;
+		transition: box-shadow 0.35s ease;
+		pointer-events: none;
+		z-index: 2;
+	}
+	.v-gal-item:hover::after {
+		box-shadow: inset 0 0 0 2px var(--brass);
+	}
+	.v-gal-cap {
+		position: absolute;
+		left: 0;
+		bottom: 0;
+		right: 0;
+		z-index: 3;
+		padding: 2rem 1rem 0.8rem;
+		text-align: left;
+		font-family: var(--mono);
+		font-size: 0.78rem;
+		color: var(--ivory);
+		background: linear-gradient(to top, rgba(10, 14, 23, 0.9), transparent);
+		transform: translateY(8px);
+		opacity: 0.85;
+		transition:
+			transform 0.35s ease,
+			opacity 0.35s ease;
+	}
+	.v-gal-item:hover .v-gal-cap {
+		transform: translateY(0);
+		opacity: 1;
+	}
+
+	/* ─── Resumen + filtros ─── */
+	.v-resumen {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: center;
+		gap: 1.8rem;
+		margin-bottom: 1.4rem;
+		font-family: var(--mono);
+		font-size: 0.82rem;
+		color: var(--steel);
+	}
+	.v-resumen span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+	}
+	.dot {
+		width: 9px;
+		height: 9px;
+		border-radius: 50%;
+		display: inline-block;
+	}
+	.dot.disponible {
+		background: #4caf7a;
+	}
+	.dot.reservado {
+		background: var(--brass-bright);
+	}
+	.dot.vendido {
+		background: var(--steel-dim);
+	}
+	.v-filtros {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 1rem 1.4rem;
+		align-items: center;
+		justify-content: center;
+		margin-bottom: 2.4rem;
+		padding-bottom: 1.6rem;
+		border-bottom: 1px solid var(--line-soft);
+	}
+	.v-filtro-group {
+		display: flex;
+		gap: 0.4rem;
+		flex-wrap: wrap;
+	}
+	.v-chip {
+		font-family: var(--mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.04em;
+		text-transform: uppercase;
+		color: var(--steel);
+		background: rgba(255, 255, 255, 0.03);
+		border: 1px solid var(--line-soft);
+		border-radius: 999px;
+		padding: 0.45em 0.95em;
+		cursor: pointer;
+		transition: all 0.2s ease;
+	}
+	.v-chip:hover {
+		color: var(--ivory);
+		border-color: var(--line);
+	}
+	.v-chip.is-active {
+		color: var(--ink);
+		background: var(--brass);
+		border-color: var(--brass);
+		font-weight: 600;
+	}
+	.v-orden {
+		font-family: var(--mono);
+		font-size: 0.74rem;
+		color: var(--ivory);
+		background: var(--surface);
+		border: 1px solid var(--line-soft);
+		border-radius: 5px;
+		padding: 0.55em 0.8em;
+		cursor: pointer;
+	}
+
+	/* ─── Grid de departamentos ─── */
+	.v-grid {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1.1rem;
+	}
+	.v-card {
+		text-align: left;
+		padding: 0;
+		border: 1px solid var(--line-soft);
+		border-radius: 10px;
+		overflow: hidden;
+		background: var(--surface);
+		cursor: pointer;
+		transition:
+			transform 0.3s ease,
+			border-color 0.3s ease,
+			box-shadow 0.3s ease;
+	}
+	.v-card:hover {
+		transform: translateY(-7px);
+		border-color: var(--brass);
+		box-shadow:
+			0 28px 60px -28px rgba(0, 0, 0, 0.85),
+			0 0 0 1px rgba(201, 162, 75, 0.25),
+			0 0 40px -16px rgba(227, 192, 116, 0.4);
+	}
+	.v-card.estado-vendido {
+		opacity: 0.55;
+	}
+	.v-card.estado-vendido:hover {
+		transform: translateY(-3px);
+		border-color: var(--line-soft);
+		box-shadow: none;
+	}
+	.v-card-img {
+		position: relative;
+		aspect-ratio: 4 / 3;
+		background: var(--ink-2);
+		overflow: hidden;
+	}
+	.v-card-img img {
+		width: 100%;
+		height: 100%;
+		object-fit: cover;
+		display: block;
+		transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.v-card:hover .v-card-img img {
+		transform: scale(1.07);
+	}
+	.v-card-hover {
+		position: absolute;
+		inset: 0;
+		display: flex;
+		align-items: flex-end;
+		justify-content: center;
+		padding-bottom: 1rem;
+		background: linear-gradient(to top, rgba(10, 14, 23, 0.85), transparent 55%);
+		opacity: 0;
+		transition: opacity 0.35s ease;
+	}
+	.v-card:hover .v-card-hover {
+		opacity: 1;
+	}
+	.v-card.estado-vendido .v-card-hover {
+		display: none;
+	}
+	.v-card-hover span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		font-family: var(--mono);
+		font-size: 0.72rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		color: var(--ink);
+		background: var(--brass);
+		padding: 0.55em 1.1em;
+		border-radius: 999px;
+		transform: translateY(10px);
+		transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.v-card:hover .v-card-hover span {
+		transform: translateY(0);
+	}
+	.v-card-hover svg {
+		width: 14px;
+		height: 14px;
+	}
+	.v-badge {
+		position: absolute;
+		top: 0.7rem;
+		left: 0.7rem;
+		font-family: var(--mono);
+		font-size: 0.64rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		font-weight: 600;
+		padding: 0.35em 0.7em;
+		border-radius: 999px;
+		color: var(--ink);
+	}
+	.v-badge.disponible {
+		background: #4caf7a;
+	}
+	.v-badge.reservado {
+		background: var(--brass-bright);
+	}
+	.v-badge.vendido {
+		background: var(--steel-dim);
+		color: var(--ivory);
+	}
+	.v-badge-top {
+		position: absolute;
+		top: 0.7rem;
+		right: 0.7rem;
+		font-family: var(--mono);
+		font-size: 0.62rem;
+		letter-spacing: 0.08em;
+		text-transform: uppercase;
+		padding: 0.35em 0.65em;
+		border-radius: 999px;
+		background: rgba(10, 14, 23, 0.7);
+		border: 1px solid var(--brass);
+		color: var(--brass-bright);
+	}
+	.v-card-body {
+		padding: 1.1rem 1.2rem 1.3rem;
+	}
+	.v-card-tipo {
+		font-family: var(--display);
+		font-size: 1.25rem;
+		color: var(--ivory);
+		margin: 0 0 0.7rem;
+	}
+	.v-card-specs {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.4rem 1rem;
+		margin-bottom: 0.9rem;
+	}
+	.v-card-specs span {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		font-size: 0.82rem;
+		color: var(--steel);
+	}
+	.v-card-specs svg {
+		width: 15px;
+		height: 15px;
+		color: var(--brass);
+	}
+	.v-card-foot {
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		border-top: 1px solid var(--line-soft);
+		padding-top: 0.8rem;
+	}
+	.v-card-precio {
+		font-family: var(--mono);
+		font-size: 1.15rem;
+		font-weight: 600;
+		color: var(--brass-bright);
+	}
+	.v-card-piso {
+		font-family: var(--mono);
+		font-size: 0.72rem;
+		color: var(--steel-dim);
+	}
+	.v-empty {
+		grid-column: 1 / -1;
+		text-align: center;
+		color: var(--steel-dim);
+		font-family: var(--mono);
+		padding: 3rem 0;
+	}
+
+	/* ─── Ubicación ─── */
+	.v-ubic {
+		display: grid;
+		grid-template-columns: 1.4fr 1fr;
+		gap: 1.5rem;
+		align-items: stretch;
+	}
+	.v-ubic-map {
+		border-radius: 12px;
+		overflow: hidden;
+		border: 1px solid var(--line-soft);
+		min-height: 360px;
+	}
+	.v-ubic-map iframe {
+		width: 100%;
+		height: 100%;
+		min-height: 360px;
+		border: 0;
+		display: block;
+		filter: grayscale(0.5) contrast(1.05);
+		transition: filter 0.5s ease;
+	}
+	.v-ubic-map:hover iframe {
+		filter: grayscale(0) contrast(1);
+	}
+	.v-ubic-info {
+		background: var(--surface);
+		border: 1px solid var(--line-soft);
+		border-radius: 12px;
+		padding: 1.8rem;
+		display: flex;
+		flex-direction: column;
+		gap: 1.4rem;
+	}
+	.v-ubic-addr {
+		display: flex;
+		gap: 0.8rem;
+		align-items: flex-start;
+		padding-bottom: 1.2rem;
+		border-bottom: 1px solid var(--line-soft);
+	}
+	.v-ubic-addr svg {
+		width: 26px;
+		height: 26px;
+		color: var(--brass-bright);
+		flex-shrink: 0;
+	}
+	.v-ubic-addr b {
+		display: block;
+		font-family: var(--display);
+		font-size: 1.25rem;
+		color: var(--ivory);
+	}
+	.v-ubic-addr span {
+		font-family: var(--mono);
+		font-size: 0.8rem;
+		color: var(--steel);
+	}
+	.v-poi {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.9rem;
+	}
+	.v-poi li {
+		display: flex;
+		align-items: center;
+		gap: 0.7rem;
+		font-size: 0.92rem;
+		color: var(--ivory);
+		transition:
+			transform 0.25s ease,
+			color 0.25s ease;
+	}
+	.v-poi li:hover {
+		transform: translateX(6px);
+		color: var(--brass-bright);
+	}
+	.v-poi svg {
+		width: 18px;
+		height: 18px;
+		color: var(--brass);
+		flex-shrink: 0;
+		transition: transform 0.25s ease;
+	}
+	.v-poi li:hover svg {
+		transform: scale(1.2);
+	}
+
+	/* ─── Proceso ─── */
+	.v-proceso {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 1rem;
+		counter-reset: paso;
+	}
+	.v-paso {
+		position: relative;
+		background: var(--surface);
+		border: 1px solid var(--line-soft);
+		border-radius: 12px;
+		padding: 2rem 1.5rem 1.6rem;
+		overflow: hidden;
+		transition:
+			transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+			border-color 0.3s ease,
+			box-shadow 0.3s ease;
+	}
+	.v-paso::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 0;
+		height: 3px;
+		width: 0;
+		background: linear-gradient(90deg, var(--brass-bright), transparent);
+		transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.v-paso:hover {
+		transform: translateY(-6px);
+		border-color: var(--line);
+		box-shadow: 0 24px 50px -30px rgba(0, 0, 0, 0.85);
+	}
+	.v-paso:hover::before {
+		width: 100%;
+	}
+	.v-paso-n {
+		position: absolute;
+		top: 0.4rem;
+		right: 0.8rem;
+		font-family: var(--display);
+		font-size: 3.2rem;
+		font-style: italic;
+		color: var(--brass);
+		opacity: 0.14;
+		line-height: 1;
+		transition:
+			opacity 0.35s ease,
+			transform 0.35s ease;
+	}
+	.v-paso:hover .v-paso-n {
+		opacity: 0.32;
+		transform: scale(1.1);
+	}
+	.v-paso-icon {
+		display: inline-grid;
+		place-items: center;
+		width: 44px;
+		height: 44px;
+		border-radius: 11px;
+		margin-bottom: 1rem;
+		background: linear-gradient(150deg, rgba(201, 162, 75, 0.2), rgba(201, 162, 75, 0.05));
+		border: 1px solid var(--line);
+		color: var(--brass-bright);
+		transition:
+			transform 0.35s ease,
+			box-shadow 0.35s ease;
+	}
+	.v-paso:hover .v-paso-icon {
+		transform: translateY(-2px) scale(1.08);
+		box-shadow: 0 10px 22px -10px rgba(227, 192, 116, 0.5);
+	}
+	.v-paso-icon svg {
+		width: 22px;
+		height: 22px;
+	}
+	.v-paso h3 {
+		font-size: 1.1rem;
+		color: var(--brass-bright);
+		margin: 0 0 0.5rem;
+	}
+	.v-paso p {
+		font-size: 0.88rem;
+		color: var(--steel);
+		margin: 0;
+		line-height: 1.5;
+	}
+
+	/* ─── Modal detalle ─── */
+	.v-modal {
+		position: fixed;
+		inset: 0;
+		z-index: 100;
+		display: grid;
+		place-items: center;
+		padding: clamp(1rem, 4vw, 3rem);
+	}
+	.v-modal[hidden] {
+		display: none;
+	}
+	.v-modal-backdrop {
+		position: absolute;
+		inset: 0;
+		background: rgba(5, 8, 13, 0.85);
+		backdrop-filter: blur(8px);
+		opacity: 0;
+		transition: opacity 0.4s ease;
+	}
+	.v-modal.is-open .v-modal-backdrop {
+		opacity: 1;
+	}
+	.v-modal-box {
+		position: relative;
+		width: min(1040px, 100%);
+		max-height: 90vh;
+		overflow: auto;
+		overflow-x: hidden;
+		background: var(--ink-2);
+		border: 1px solid var(--line);
+		border-radius: 14px;
+		box-shadow: 0 40px 90px -30px rgba(0, 0, 0, 0.9);
+		opacity: 0;
+		transform: translateY(28px) scale(0.97);
+		transition:
+			opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+			transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+	.v-modal.is-open .v-modal-box {
+		opacity: 1;
+		transform: none;
+	}
+	/* Marco art déco: doble línea interior dorada */
+	.v-modal-box::before {
+		content: '';
+		position: absolute;
+		inset: 10px;
+		border: 1px solid var(--line);
+		border-radius: 8px;
+		pointer-events: none;
+		z-index: 5;
+	}
+	.v-modal-close {
+		position: absolute;
+		top: 0.8rem;
+		right: 0.8rem;
+		z-index: 2;
+		display: grid;
+		place-items: center;
+		width: 38px;
+		height: 38px;
+		border-radius: 50%;
+		border: none;
+		background: rgba(10, 14, 23, 0.7);
+		color: var(--ivory);
+		cursor: pointer;
+	}
+	.v-modal-close:hover {
+		background: var(--brass);
+		color: var(--ink);
+	}
+	.v-modal-close svg {
+		width: 19px;
+		height: 19px;
+	}
+	.v-modal-grid {
+		display: grid;
+		grid-template-columns: 1.2fr 1fr;
+	}
+	.v-modal-media {
+		padding: 1.4rem;
+		background: var(--surface);
+		min-width: 0;
+	}
+	.v-modal-plano {
+		width: 100%;
+		height: auto;
+		object-fit: contain;
+		border-radius: 8px;
+		display: block;
+		background: var(--ink);
+	}
+	.v-modal-gallery {
+		display: grid;
+		grid-template-columns: repeat(5, 1fr);
+		gap: 0.5rem;
+		margin-top: 0.8rem;
+	}
+	.v-modal-gallery :global(img) {
+		width: 100%;
+		aspect-ratio: 1;
+		object-fit: cover;
+		border-radius: 6px;
+		cursor: pointer;
+		opacity: 0.75;
+		transition:
+			opacity 0.25s ease,
+			transform 0.25s ease;
+	}
+	.v-modal-gallery :global(img:hover) {
+		opacity: 1;
+		transform: scale(1.05);
+	}
+	.v-modal-info {
+		padding: 1.8rem 1.8rem 2rem;
+		position: relative;
+	}
+	.v-modal-info .v-badge {
+		position: static;
+		display: inline-block;
+		margin-bottom: 0.8rem;
+	}
+	.v-modal-tipo {
+		font-family: var(--display);
+		font-size: 1.8rem;
+		color: var(--ivory);
+		margin: 0 0 0.6rem;
+	}
+	.v-modal-precio {
+		font-family: var(--mono);
+		font-size: 1.7rem;
+		font-weight: 600;
+		color: var(--brass-bright);
+	}
+	.v-modal-inicial {
+		font-size: 0.85rem;
+		color: var(--steel);
+		margin: 0.3rem 0 1.2rem;
+	}
+	.v-modal-specs {
+		display: grid;
+		grid-template-columns: repeat(2, 1fr);
+		gap: 0.7rem;
+		padding: 1.1rem 0;
+		border-top: 1px solid var(--line-soft);
+		border-bottom: 1px solid var(--line-soft);
+		margin-bottom: 1.1rem;
+	}
+	.v-modal-specs :global(div) {
+		display: flex;
+		flex-direction: column;
+		gap: 0.2rem;
+	}
+	.v-modal-specs :global(.k) {
+		font-family: var(--mono);
+		font-size: 0.64rem;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--steel-dim);
+	}
+	.v-modal-specs :global(.val) {
+		font-size: 1rem;
+		color: var(--ivory);
+	}
+	.v-modal-features {
+		list-style: none;
+		margin: 0 0 1.4rem;
+		padding: 0;
+		display: grid;
+		gap: 0.5rem;
+	}
+	.v-modal-features :global(li) {
+		font-size: 0.88rem;
+		color: var(--ivory);
+		padding-left: 1.3rem;
+		position: relative;
+	}
+	.v-modal-features :global(li::before) {
+		content: '+';
+		position: absolute;
+		left: 0;
+		color: var(--brass);
+		font-family: var(--mono);
+		font-weight: 600;
+	}
+	.v-modal-cta {
+		display: flex;
+		gap: 0.7rem;
+		flex-wrap: wrap;
+	}
+
+	/* ─── Lightbox ─── */
+	.v-lightbox {
+		position: fixed;
+		inset: 0;
+		z-index: 110;
+		display: grid;
+		place-items: center;
+		padding: 2rem;
+		background: rgba(5, 8, 13, 0.9);
+		backdrop-filter: blur(6px);
+	}
+	.v-lightbox[hidden] {
+		display: none;
+	}
+	.v-lightbox img {
+		max-width: 92vw;
+		max-height: 88vh;
+		border-radius: 8px;
+		box-shadow: 0 30px 80px -20px rgba(0, 0, 0, 0.9);
+	}
+	.v-lightbox-close {
+		position: absolute;
+		top: 1.2rem;
+		right: 1.2rem;
+		display: grid;
+		place-items: center;
+		width: 42px;
+		height: 42px;
+		border-radius: 50%;
+		border: none;
+		background: rgba(255, 255, 255, 0.1);
+		color: var(--ivory);
+		cursor: pointer;
+	}
+	.v-lightbox-close:hover {
+		background: var(--brass);
+		color: var(--ink);
+	}
+	.v-lightbox-close svg {
+		width: 22px;
+		height: 22px;
+	}
+
+	/* ─── Footer ─── */
+	.v-foot {
+		max-width: var(--vmax);
+		margin-inline: auto;
+		padding: 2.4rem var(--gutter) 3rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem 1rem;
+		align-items: center;
+		border-top: 1px solid var(--line-soft);
+		font-family: var(--mono);
+		font-size: 0.76rem;
+		color: var(--steel-dim);
+	}
+	.v-foot-dot {
+		color: var(--brass);
+	}
+	.v-foot a {
+		color: var(--steel);
+		margin-left: auto;
+	}
+	.v-foot a:hover {
+		color: var(--brass-bright);
+	}
+
+	/* ─── Responsive ─── */
+	@media (max-width: 980px) {
+		.v-nav-links {
+			display: none;
+		}
+	}
+	@media (max-width: 900px) {
+		.v-amen-row,
+		.v-amen-row.is-rev {
+			grid-template-columns: 1fr;
+			direction: ltr;
+		}
+		.v-grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+		.v-modal-grid {
+			grid-template-columns: 1fr;
+		}
+		.v-gallery {
+			grid-template-columns: repeat(2, 1fr);
+		}
+		.v-gal-item:first-child {
+			grid-column: span 2;
+		}
+		.v-highlights {
+			grid-template-columns: repeat(2, 1fr);
+		}
+		.v-ubic {
+			grid-template-columns: 1fr;
+		}
+		.v-proceso {
+			grid-template-columns: repeat(2, 1fr);
+		}
+	}
+	@media (max-width: 560px) {
+		.v-grid,
+		.v-proceso {
+			grid-template-columns: 1fr;
+		}
+		.v-orden {
+			margin-left: 0;
+			width: 100%;
+		}
+		.v-hero-meta {
+			gap: 1.2rem;
+		}
+		.v-meta-sep {
+			display: none;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.v-hero-bg,
+		.v-hero-scroll {
+			animation: none;
+		}
+	}
+</style>
+
+<script>
+	import { DEPTOS, WHATSAPP } from '../data/vintage';
+	import gsap from 'gsap';
+	import { ScrollTrigger } from 'gsap/ScrollTrigger';
+	import { ScrollSmoother } from 'gsap/ScrollSmoother';
+
+	const fmtBs = (n: number) => 'Bs. ' + n.toLocaleString('es-BO');
+	const estadoLabel: Record<string, string> = {
+		disponible: 'Disponible',
+		reservado: 'Reservado',
+		vendido: 'Vendido',
+	};
+	const interiores = [
+		{ img: '/vintage/opt/interiores/sala.webp', t: 'Sala' },
+		{ img: '/vintage/opt/interiores/cocina.webp', t: 'Cocina' },
+		{ img: '/vintage/opt/interiores/dormitorio.webp', t: 'Dormitorio' },
+		{ img: '/vintage/opt/interiores/bano.webp', t: 'Baño' },
+		{ img: '/vintage/opt/interiores/terraza.webp', t: 'Terraza' },
+	];
+
+	const waPick = () => WHATSAPP[Math.floor(Math.random() * WHATSAPP.length)];
+
+	// ─── Filtros + orden ───
+	const grid = document.getElementById('vGrid');
+	const empty = document.getElementById('vEmpty');
+	const ordenSel = document.getElementById('vOrden') as HTMLSelectElement | null;
+	const filtros = { estado: 'todos', dorm: 'todos' };
+
+	const aplicar = () => {
+		if (!grid) return;
+		const cards = Array.from(grid.querySelectorAll<HTMLElement>('.v-card'));
+		let visibles = 0;
+		for (const c of cards) {
+			const okEstado = filtros.estado === 'todos' || c.dataset.estado === filtros.estado;
+			const okDorm = filtros.dorm === 'todos' || c.dataset.dorm === filtros.dorm;
+			const show = okEstado && okDorm;
+			c.style.display = show ? '' : 'none';
+			if (show) visibles++;
+		}
+		if (empty) empty.hidden = visibles > 0;
+
+		const orden = ordenSel?.value ?? 'm2';
+		const sorted = cards.sort((a, b) => {
+			const av = Number(a.dataset[orden.includes('precio') ? 'precio' : 'm2']);
+			const bv = Number(b.dataset[orden.includes('precio') ? 'precio' : 'm2']);
+			return orden.endsWith('-desc') ? bv - av : av - bv;
+		});
+		for (const c of sorted) grid.appendChild(c);
+	};
+
+	document.querySelectorAll<HTMLElement>('.v-filtro-group').forEach((group) => {
+		const key = group.dataset.filter as 'estado' | 'dorm';
+		group.querySelectorAll<HTMLElement>('.v-chip').forEach((chip) => {
+			chip.addEventListener('click', () => {
+				group.querySelectorAll('.v-chip').forEach((c) => c.classList.remove('is-active'));
+				chip.classList.add('is-active');
+				filtros[key] = chip.dataset.val ?? 'todos';
+				aplicar();
+			});
+		});
+	});
+	ordenSel?.addEventListener('change', aplicar);
+	aplicar();
+
+	// ─── Modal detalle ───
+	const modal = document.getElementById('vModal');
+	const mPlano = document.getElementById('vModalPlano') as HTMLImageElement | null;
+	const mGallery = document.getElementById('vModalGallery');
+	const mEstado = document.getElementById('vModalEstado');
+	const mTipo = document.getElementById('vModalTipo');
+	const mPrecio = document.getElementById('vModalPrecio');
+	const mInicial = document.getElementById('vModalInicial');
+	const mSpecs = document.getElementById('vModalSpecs');
+	const mFeatures = document.getElementById('vModalFeatures');
+	const mWa = document.getElementById('vModalWa') as HTMLAnchorElement | null;
+	const mVisita = document.getElementById('vModalVisita') as HTMLAnchorElement | null;
+
+	const openModal = (idx: number) => {
+		const d = DEPTOS[idx];
+		if (!d || !modal) return;
+		const inicial = Math.round((d.precio * 0.2) / 100) * 100;
+		if (mPlano) {
+			mPlano.src = d.plano;
+			mPlano.alt = `Plano ${d.tipo}`;
+		}
+		if (mGallery) {
+			mGallery.innerHTML = interiores
+				.map((f) => `<img src="${f.img}" alt="${f.t}" data-lightbox="${f.img}" loading="lazy" />`)
+				.join('');
+		}
+		if (mEstado) {
+			mEstado.className = `v-badge ${d.estado}`;
+			mEstado.textContent = estadoLabel[d.estado];
+		}
+		if (mTipo) mTipo.textContent = d.tipo;
+		if (mPrecio) mPrecio.textContent = fmtBs(d.precio);
+		if (mInicial) mInicial.textContent = `Cuota inicial estimada (20%): ${fmtBs(inicial)}`;
+		if (mSpecs) {
+			mSpecs.innerHTML = [
+				['Superficie', `${d.m2} m²`],
+				['Dormitorios', String(d.dormitorios)],
+				['Baños', String(d.banos)],
+				['Pisos', d.pisosTexto],
+				['Orientación', d.orientacion],
+				['Estado', estadoLabel[d.estado]],
+			]
+				.map(([k, v]) => `<div><span class="k">${k}</span><span class="val">${v}</span></div>`)
+				.join('');
+		}
+		if (mFeatures) mFeatures.innerHTML = d.features.map((f) => `<li>${f}</li>`).join('');
+		const msg = `Hola, me interesa el departamento ${d.tipo} (${d.m2} m², ${fmtBs(d.precio)}) en Vintage Apartaments. ¿Me dan más información?`;
+		const visitaMsg = `Hola, quisiera agendar una visita para ver el departamento ${d.tipo} en Vintage Apartaments.`;
+		if (mWa) mWa.href = `https://wa.me/${waPick()}?text=${encodeURIComponent(msg)}`;
+		if (mVisita) mVisita.href = `https://wa.me/${waPick()}?text=${encodeURIComponent(visitaMsg)}`;
+
+		modal.hidden = false;
+		document.body.style.overflow = 'hidden';
+		requestAnimationFrame(() => modal.classList.add('is-open'));
+		const box = modal.querySelector<HTMLElement>('.v-modal-box');
+		if (box) box.scrollTop = 0;
+	};
+	const closeModal = () => {
+		if (!modal) return;
+		modal.classList.remove('is-open');
+		document.body.style.overflow = '';
+		setTimeout(() => {
+			modal.hidden = true;
+		}, 380);
+	};
+
+	grid?.querySelectorAll<HTMLElement>('.v-card').forEach((card) => {
+		card.addEventListener('click', () => openModal(Number(card.dataset.index)));
+	});
+	modal?.querySelectorAll('[data-close]').forEach((el) => el.addEventListener('click', closeModal));
+
+	// ─── Lightbox ───
+	const lightbox = document.getElementById('vLightbox');
+	const lightboxImg = document.getElementById('vLightboxImg') as HTMLImageElement | null;
+	const openLightbox = (src: string) => {
+		if (!lightbox || !lightboxImg) return;
+		lightboxImg.src = src;
+		lightbox.hidden = false;
+	};
+	const closeLightbox = () => {
+		if (lightbox) lightbox.hidden = true;
+	};
+	document.addEventListener('click', (e) => {
+		const t = (e.target as HTMLElement).closest<HTMLElement>('[data-lightbox]');
+		if (t?.dataset.lightbox) openLightbox(t.dataset.lightbox);
+	});
+	lightbox?.addEventListener('click', (e) => {
+		if (e.target === lightbox || (e.target as HTMLElement).closest('[data-lbclose]')) closeLightbox();
+	});
+
+	window.addEventListener('keydown', (e) => {
+		if (e.key === 'Escape') {
+			closeLightbox();
+			closeModal();
+		}
+	});
+
+	// ─── Animaciones (GSAP) ───
+	const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+	gsap.registerPlugin(ScrollTrigger, ScrollSmoother);
+
+	if (reduce) {
+		document.querySelectorAll('.reveal, .v-hero-line, .v-word').forEach((el) => {
+			(el as HTMLElement).style.opacity = '1';
+		});
+	} else {
+		const smoother = ScrollSmoother.create({
+			wrapper: '#smooth-wrapper',
+			content: '#smooth-content',
+			smooth: 1.2,
+			effects: true,
+			normalizeScroll: true,
+		});
+
+		const navEl = document.getElementById('vNav');
+		document.querySelectorAll<HTMLAnchorElement>('.v-nav-links a, .v-nav-logo').forEach((a) => {
+			a.addEventListener('click', (e) => {
+				const href = a.getAttribute('href') || '';
+				if (!href.startsWith('#')) return;
+				e.preventDefault();
+				const tgt = href === '#top' ? 0 : href;
+				smoother.scrollTo(tgt, true, 'top 80px');
+			});
+		});
+		void navEl;
+
+		const intro = gsap.timeline({ defaults: { ease: 'power3.out' } });
+		intro
+			.from('.v-word', { y: 50, opacity: 0, duration: 0.9, stagger: 0.14 }, 0.1)
+			.from('.v-hero-line', { y: 26, opacity: 0, duration: 0.8, stagger: 0.12 }, 0.5);
+
+		// Parallax del fondo del hero
+		const heroBg = document.getElementById('vHeroBg');
+		if (heroBg) {
+			gsap.to(heroBg, {
+				yPercent: 18,
+				ease: 'none',
+				scrollTrigger: { trigger: '.v-hero', start: 'top top', end: 'bottom top', scrub: true },
+			});
+		}
+
+		// Reveals: cada elemento se anima con su propio trigger.
+		const reveal = (sel: string, y = 38) => {
+			gsap.utils.toArray<HTMLElement>(sel).forEach((el) => {
+				gsap.from(el, {
+					y,
+					opacity: 0,
+					duration: 0.8,
+					ease: 'power2.out',
+					scrollTrigger: { trigger: el, start: 'top 88%', toggleActions: 'play none none none' },
+				});
+			});
+		};
+		reveal('.v-hl');
+		reveal('.v-amen-row', 50);
+		reveal('.v-gal-item');
+		reveal('.v-card');
+		reveal('.v-paso');
+		reveal('.v-sec-head', 28);
+		reveal('.v-ubic-info');
+		reveal('.v-ubic-map');
+		reveal('.v-resumen', 20);
+		reveal('.v-filtros', 20);
+
+		// Parallax: las fotos de amenidades se desplazan dentro de su marco.
+		gsap.utils.toArray<HTMLElement>('.v-amen-media img').forEach((img) => {
+			gsap.fromTo(
+				img,
+				{ yPercent: -10 },
+				{
+					yPercent: 0,
+					ease: 'none',
+					scrollTrigger: {
+						trigger: img.closest('.v-amen-row'),
+						start: 'top bottom',
+						end: 'bottom top',
+						scrub: true,
+					},
+				}
+			);
+		});
+
+		// Drift de los números grandes de amenidades.
+		gsap.utils.toArray<HTMLElement>('.v-amen-index').forEach((el) => {
+			gsap.fromTo(
+				el,
+				{ y: 30 },
+				{
+					y: -30,
+					ease: 'none',
+					scrollTrigger: {
+						trigger: el.closest('.v-amen-row'),
+						start: 'top bottom',
+						end: 'bottom top',
+						scrub: true,
+					},
+				}
+			);
+		});
+
+		// Galería: leve parallax escalonado.
+		gsap.utils.toArray<HTMLElement>('.v-gal-item img').forEach((img, i) => {
+			gsap.fromTo(
+				img,
+				{ yPercent: -6 - (i % 3) * 2 },
+				{
+					yPercent: 6 + (i % 3) * 2,
+					ease: 'none',
+					scrollTrigger: { trigger: img.closest('.v-gallery'), start: 'top bottom', end: 'bottom top', scrub: true },
+				}
+			);
+		});
+
+		// El medallón romano entra girando suavemente.
+		gsap.utils.toArray<HTMLElement>('.v-sec-num i').forEach((el) => {
+			gsap.from(el, {
+				rotate: -90,
+				scale: 0.5,
+				opacity: 0,
+				duration: 0.7,
+				ease: 'back.out(1.6)',
+				scrollTrigger: { trigger: el, start: 'top 90%' },
+			});
+		});
+
+		// Highlights: la barra entra con un leve levantamiento al hacer scroll.
+		const hlBar = document.getElementById('vHighlights');
+		if (hlBar) {
+			gsap.from(hlBar, {
+				y: 60,
+				opacity: 0,
+				ease: 'power2.out',
+				duration: 0.9,
+				scrollTrigger: { trigger: hlBar, start: 'top 95%' },
+			});
+		}
+
+		requestAnimationFrame(() => ScrollTrigger.refresh());
+	}
+
+	// Nav sticky (usa el scroll real, compatible con ScrollSmoother)
+	const nav = document.getElementById('vNav');
+	const onScroll = () => {
+		const y = window.scrollY || document.documentElement.scrollTop;
+		if (nav) nav.classList.toggle('is-stuck', y > window.innerHeight * 0.7);
+	};
+	ScrollTrigger.create({
+		start: 0,
+		end: 'max',
+		onUpdate: (self) => {
+			if (nav) nav.classList.toggle('is-stuck', self.scroll() > window.innerHeight * 0.7);
+		},
+	});
+	onScroll();
+
+	// Contadores
+	const animCount = (el: HTMLElement) => {
+		if (el.dataset.raw === '1') return;
+		const target = Number(el.dataset.count || '0');
+		const suf = el.dataset.suf || '';
+		if (!target || reduce) {
+			el.textContent = `${target}${suf}`;
+			return;
+		}
+		const obj = { v: 0 };
+		gsap.to(obj, {
+			v: target,
+			duration: 1.4,
+			ease: 'power2.out',
+			onUpdate: () => {
+				el.textContent = `${Math.round(obj.v)}${suf}`;
+			},
+		});
+	};
+	document.querySelectorAll<HTMLElement>('.v-hl-num').forEach((el) => {
+		ScrollTrigger.create({
+			trigger: el,
+			start: 'top 90%',
+			once: true,
+			onEnter: () => animCount(el),
+		});
+	});
+</script>
