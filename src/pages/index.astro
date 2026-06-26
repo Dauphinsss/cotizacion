@@ -663,6 +663,9 @@ const soporteNo = [
 		height: 100%;
 		width: 100vw;
 		overflow: hidden;
+		/* Fondo que combina con el visor: si la barra del navegador cambia y el
+		   canvas tarda un frame en redimensionar, no se ve un hueco negro/grid. */
+		background: radial-gradient(60% 70% at 50% 45%, rgba(227, 192, 116, 0.05), var(--ink) 72%);
 	}
 	.model-sec-head {
 		position: absolute;
@@ -1857,12 +1860,12 @@ const soporteNo = [
 		}
 
 		/* ─── Visor 3D en móvil ─── */
-		/* svh (small viewport height) = altura con la barra de URL visible: la
-		   sección nunca queda más corta que la pantalla, así no asoma la sección
-		   siguiente por debajo. */
+		/* dvh (dynamic viewport height) sigue al viewport en vivo cuando la barra
+		   del navegador se contrae/expande, así la sección siempre lo llena sin
+		   dejar hueco abajo ni asomar la sección siguiente. */
 		.model-sec,
 		.model-pin {
-			height: 100svh;
+			height: 100dvh;
 		}
 		/* El encabezado de la sección sube y se compacta para dejar ver el modelo. */
 		.model-sec-head {
@@ -1942,19 +1945,26 @@ const soporteNo = [
 			display: none;
 		}
 		/* Pista de "toca para ver más" en estado peek. */
-		:global(.room-info:not(.is-expanded) .room-grab::after) {
-			content: 'Ver detalles';
-			position: absolute;
-			right: 1.1rem;
-			top: 0.7rem;
+		/* Pista "Ver detalles / Cerrar" centrada bajo el asa, en el flujo (sin
+		   posición absoluta) para que no se monte sobre las pestañas. */
+		:global(.room-grab) {
+			flex-direction: column;
+			gap: 0.35rem;
+			padding: 0.6rem 0 0.5rem;
+		}
+		:global(.room-grab::after) {
 			font-family: var(--mono);
-			font-size: 0.6rem;
-			letter-spacing: 0.12em;
+			font-size: 0.58rem;
+			letter-spacing: 0.14em;
 			text-transform: uppercase;
 			color: var(--brass);
 		}
-		:global(.room-grab) {
-			position: relative;
+		:global(.room-info:not(.is-expanded) .room-grab::after) {
+			content: 'Ver detalles';
+		}
+		:global(.room-info.is-expanded .room-grab::after) {
+			content: 'Cerrar';
+			color: var(--steel-dim);
 		}
 		/* Tabs compactas y fijas arriba del cuerpo. */
 		:global(.room-tabs) {
