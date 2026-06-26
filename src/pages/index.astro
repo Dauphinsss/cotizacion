@@ -2012,12 +2012,17 @@ const soporteNo = [
 		.letterhead {
 			grid-template-columns: 1fr;
 		}
+		/* Botones apilados a ancho completo: en fila se comprimen y el texto se
+		   parte feo ("Ver ejemplo de proyecto" en varias líneas). */
 		.hero-cta {
 			width: 100%;
+			flex-direction: column;
+			gap: 0.7rem;
 		}
 		.hero-cta .btn {
-			flex: 1;
+			width: 100%;
 			text-align: center;
+			white-space: nowrap;
 		}
 		.building3d {
 			aspect-ratio: 4 / 5;
