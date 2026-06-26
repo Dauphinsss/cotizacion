@@ -70,10 +70,28 @@ export function mountModelViewer(container: HTMLElement, modelUrl = '/234.glb'):
 	renderer.outputColorSpace = THREE.SRGBColorSpace;
 	renderer.toneMapping = THREE.ACESFilmicToneMapping;
 	renderer.toneMappingExposure = 1.15;
+	// El canvas se atenúa/aclara y escala con CSS para que el cambio de modelo
+	// sea suave (fade simple entre cuartos; zoom al entrar/salir de la casa).
+	renderer.domElement.style.transition = reduce
+		? 'none'
+		: 'opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.55s cubic-bezier(0.4, 0, 0.2, 1)';
+	renderer.domElement.style.opacity = '1';
+	renderer.domElement.style.transformOrigin = 'center center';
 	container.appendChild(renderer.domElement);
 
 	const root = new THREE.Group();
 	scene.add(root);
+
+	// Estado de la transición entre modelos: 0 = recién aparecido, 1 = asentado.
+	// Se anima en el tick para dar una entrada con leve elevación y escala.
+	let intro = 1;
+	const cnv = renderer.domElement.style;
+	const setCanvas = (opacity: number, scale = 1) => {
+		if (reduce) return;
+		cnv.opacity = String(opacity);
+		cnv.transform = `scale(${scale})`;
+	};
+	type Transition = 'fade' | 'zoom-in' | 'zoom-out';
 
 	scene.add(new THREE.HemisphereLight(0xfff4dc, 0x172033, 1.5));
 
@@ -173,51 +191,107 @@ export function mountModelViewer(container: HTMLElement, modelUrl = '/234.glb'):
 		camera.updateProjectionMatrix();
 	};
 
-	const loadModel = (url: string, onReady?: () => void) => {
+	const loadModel = (url: string, onReady?: () => void, transition: Transition = 'fade') => {
+		const isFirst = !current;
 		container.classList.remove('is-loaded');
-		if (loadingEl) loadingEl.textContent = 'Cargando modelo 3D...';
+		// Solo en la primerísima carga mostramos un aviso discreto; en los cambios
+		// posteriores la transición cubre el vacío y un "Cargando 100%" se ve feo.
+		if (loadingEl) loadingEl.textContent = isFirst ? 'Cargando…' : '';
+
+		// Escala de salida del modelo actual y escala de entrada del nuevo, según
+		// el tipo de transición. zoom-in = entrar a la casa; zoom-out = salir.
+		const OUT_SCALE = transition === 'zoom-in' ? 2.2 : transition === 'zoom-out' ? 0.62 : 1;
+		const IN_SCALE = transition === 'zoom-in' ? 1.35 : transition === 'zoom-out' ? 1.3 : 1;
+
+		// Transición de ENTRADA del nuevo modelo (siempre suave).
+		const TRANS_CSS =
+			'opacity 0.5s cubic-bezier(0.4, 0, 0.2, 1), transform 0.55s cubic-bezier(0.4, 0, 0.2, 1)';
+		// Transición de SALIDA. En zoom-in, el modelo debe ACERCARSE visible y
+		// recién desvanecerse al final: por eso el opacity lleva un retardo y el
+		// transform dura más. Así se percibe "entrar a la casa", no un fundido.
+		const OUT_TRANS =
+			transition === 'zoom-in'
+				? 'opacity 0.32s ease-in 0.26s, transform 0.6s cubic-bezier(0.5, 0, 0.75, 0)'
+				: transition === 'zoom-out'
+					? 'opacity 0.34s ease-in 0.18s, transform 0.5s cubic-bezier(0.5, 0, 0.75, 0)'
+					: TRANS_CSS;
+		const hadModel = !!current;
+		if (hadModel && !reduce) {
+			// Aseguramos la transición de salida activa para que el zoom se vea.
+			cnv.transition = OUT_TRANS;
+			setCanvas(0, OUT_SCALE);
+		}
+		const fadeStart = performance.now();
+		// La salida debe verse: esperamos al menos la duración de la transición
+		// aunque el modelo cargue antes.
+		// El swap espera a que la salida se vea (el zoom-in dura algo más por el
+		// retardo del opacity).
+		const FADE_MS = reduce ? 0 : transition === 'fade' ? 320 : transition === 'zoom-in' ? 560 : 480;
+
+		const swapIn = (gltf: { scene: THREE.Object3D }) => {
+			if (current) {
+				root.remove(current);
+				disposeObject(current);
+			}
+			current = gltf.scene;
+			root.add(current);
+			current.traverse((o) => {
+				if (!(o instanceof THREE.Mesh)) return;
+				o.castShadow = false;
+				o.receiveShadow = false;
+				const mats = Array.isArray(o.material) ? o.material : [o.material];
+				for (const m of mats) {
+					if (m && 'envMapIntensity' in m) (m as THREE.MeshStandardMaterial).envMapIntensity = 1.3;
+					if (m) m.needsUpdate = true;
+				}
+			});
+			centerModel(current);
+			targetRotY = -0.25;
+			curRotY = -0.25;
+			targetRotX = 0;
+			curRotX = 0;
+			root.rotation.set(0, 0, 0);
+
+			if (mode === 'interior') {
+				setupInterior();
+			} else {
+				camera.fov = 35;
+				frameCamera();
+			}
+			container.classList.add('is-loaded');
+			// Lanza la entrada animada (elevación + escala 3D) desde el estado inicial.
+			intro = reduce ? 1 : 0;
+			if (reduce) {
+				setCanvas(1, 1);
+				onReady?.();
+				return;
+			}
+			// Coloca el canvas en su pose de entrada (transparente y escalado) SIN
+			// transición, pinta el primer frame, y en el frame siguiente dispara la
+			// transición hacia opacity 1 / scale 1. Así arranca limpia y no "salta".
+			cnv.transition = 'none';
+			setCanvas(0, IN_SCALE);
+			renderer.render(scene, camera);
+			// Forzar un reflow para que el navegador "fije" la pose inicial
+			// (opacity 0 / IN_SCALE) ANTES de reactivar la transición. Sin esto el
+			// cambio al estado final se colapsa en un solo paso y no se anima.
+			void renderer.domElement.offsetHeight;
+			cnv.transition = TRANS_CSS;
+			requestAnimationFrame(() => setCanvas(1, 1));
+			onReady?.();
+		};
 
 		loader.load(
 			url,
 			(gltf) => {
-				if (current) {
-					root.remove(current);
-					disposeObject(current);
-				}
-				current = gltf.scene;
-				root.add(current);
-				current.traverse((o) => {
-					if (!(o instanceof THREE.Mesh)) return;
-					o.castShadow = false;
-					o.receiveShadow = false;
-					const mats = Array.isArray(o.material) ? o.material : [o.material];
-					for (const m of mats) {
-						if (m && 'envMapIntensity' in m) (m as THREE.MeshStandardMaterial).envMapIntensity = 1.3;
-						if (m) m.needsUpdate = true;
-					}
-				});
-				centerModel(current);
-				targetRotY = -0.25;
-				curRotY = -0.25;
-				targetRotX = 0;
-				curRotX = 0;
-				root.rotation.set(0, 0, 0);
-
-				if (mode === 'interior') {
-					setupInterior();
-				} else {
-					camera.fov = 35;
-					frameCamera();
-				}
-				container.classList.add('is-loaded');
-				onReady?.();
+				// Espera a que el fade-out termine (si había modelo) para que el
+				// cambio no se vea "en seco" cuando la carga es instantánea.
+				const elapsed = performance.now() - fadeStart;
+				const wait = hadModel ? Math.max(0, FADE_MS - elapsed) : 0;
+				if (wait > 0) setTimeout(() => swapIn(gltf), wait);
+				else swapIn(gltf);
 			},
-			(evt) => {
-				if (loadingEl && evt.total) {
-					const pct = Math.round((evt.loaded / evt.total) * 100);
-					loadingEl.textContent = `Cargando modelo 3D... ${pct}%`;
-				}
-			},
+			undefined,
 			(err) => {
 				if (loadingEl) loadingEl.textContent = 'No se pudo cargar el modelo 3D.';
 				console.error(err);
@@ -344,12 +418,15 @@ export function mountModelViewer(container: HTMLElement, modelUrl = '/234.glb'):
 	});
 
 	const openInterior = (hs: Hotspot) => {
+		// Entrar desde el exterior = zoom-in (como si entraras a la casa).
+		// Cambiar entre cuartos ya estando dentro = simple fundido.
+		const transition: Transition = mode === 'exterior' ? 'zoom-in' : 'fade';
 		mode = 'interior';
 		currentRoom = hs.label;
 		container.classList.add('is-interior');
 		hotspotLayer.style.display = 'none';
 		fillInfo(hs);
-		loadModel(hs.model);
+		loadModel(hs.model, undefined, transition);
 	};
 
 	const backToExterior = () => {
@@ -357,7 +434,8 @@ export function mountModelViewer(container: HTMLElement, modelUrl = '/234.glb'):
 		mode = 'exterior';
 		container.classList.remove('is-interior');
 		hotspotLayer.style.display = '';
-		loadModel(modelUrl, buildHotspots);
+		// Salir de la casa = zoom-out (te alejas y vuelves a ver el edificio).
+		loadModel(modelUrl, buildHotspots, 'zoom-out');
 	};
 
 	backBtn?.addEventListener('pointerdown', (e) => {
@@ -462,6 +540,23 @@ export function mountModelViewer(container: HTMLElement, modelUrl = '/234.glb'):
 			root.rotation.x = curRotX;
 			root.rotation.y = curRotY;
 			updateHotspots();
+		}
+
+		// Entrada suave del modelo recién cargado: una leve elevación + escala
+		// que se asienta (intro 0 → 1). En interior no se escala para no mover
+		// la cámara en primera persona.
+		if (intro < 1) {
+			intro = Math.min(1, intro + 0.035);
+			const e = 1 - Math.pow(1 - intro, 3); // easeOutCubic
+			if (mode === 'exterior') {
+				const s = 0.92 + 0.08 * e;
+				root.scale.setScalar(s);
+				root.position.y = (1 - e) * radius * 0.1;
+			} else {
+				root.position.y = 0;
+			}
+		} else if (mode === 'exterior') {
+			root.position.y = 0;
 		}
 
 		renderer.render(scene, camera);
