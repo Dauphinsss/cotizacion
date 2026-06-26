@@ -66,6 +66,29 @@ const { title = 'Cotización — Plataforma Web Inmobiliaria' } = Astro.props;
 		scroll-behavior: smooth;
 		scroll-snap-type: y proximity;
 		-webkit-text-size-adjust: 100%;
+		/* Reserva el ancho de la scrollbar siempre: evita el salto de
+		   layout al abrir modales que bloquean el scroll del body. */
+		scrollbar-gutter: stable;
+		/* Scrollbar Firefox */
+		scrollbar-width: thin;
+		scrollbar-color: var(--brass) transparent;
+	}
+
+	/* Scrollbar WebKit/Chromium — acorde a la paleta latón/noche */
+	::-webkit-scrollbar {
+		width: 12px;
+		height: 12px;
+	}
+	::-webkit-scrollbar-track {
+		background: var(--ink-2);
+	}
+	::-webkit-scrollbar-thumb {
+		background: linear-gradient(var(--brass), #9a7b38);
+		border: 3px solid var(--ink-2);
+		border-radius: 999px;
+	}
+	::-webkit-scrollbar-thumb:hover {
+		background: linear-gradient(var(--brass-bright), var(--brass));
 	}
 
 	body {

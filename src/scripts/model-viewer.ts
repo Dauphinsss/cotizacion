@@ -128,7 +128,7 @@ export function mountModelViewer(container: HTMLElement, modelUrl = '/234.glb'):
 	};
 
 	const frameCamera = () => {
-		const ZOOM = mode === 'exterior' ? 0.75 : 0.5;
+		const ZOOM = mode === 'exterior' ? 1.15 : 0.5;
 		const ANGLE = new THREE.Vector3(0.5, 0.38, 1);
 
 		const fovV = (camera.fov * Math.PI) / 180;
@@ -163,40 +163,6 @@ export function mountModelViewer(container: HTMLElement, modelUrl = '/234.glb'):
 		camera.updateProjectionMatrix();
 	};
 
-	const tintExterior = (obj: THREE.Object3D) => {
-		const box = new THREE.Box3().setFromObject(obj);
-		const min = box.min.y;
-		const span = (box.max.y - box.min.y) || 1;
-
-		const COL_BASE = new THREE.Color(0x8a9aa6);
-		const COL_WALL = new THREE.Color(0xd9b98a);
-		const COL_ROOF = new THREE.Color(0xa64b32);
-
-		const meshBox = new THREE.Box3();
-		const center = new THREE.Vector3();
-
-		obj.traverse((o) => {
-			if (!(o instanceof THREE.Mesh)) return;
-			meshBox.setFromObject(o);
-			meshBox.getCenter(center);
-			const t = (center.y - min) / span;
-			const top = (meshBox.max.y - min) / span;
-
-			let color = COL_WALL;
-			if (t < 0.08) color = COL_BASE;
-			else if (top > 0.78) color = COL_ROOF;
-
-			const make = () => new THREE.MeshStandardMaterial({ color, roughness: 0.85, metalness: 0.0 });
-			if (Array.isArray(o.material)) {
-				o.material.forEach((m) => m?.dispose());
-				o.material = o.material.map(() => make());
-			} else {
-				o.material?.dispose();
-				o.material = make();
-			}
-		});
-	};
-
 	const loadModel = (url: string, onReady?: () => void) => {
 		container.classList.remove('is-loaded');
 		if (loadingEl) loadingEl.textContent = 'Cargando modelo 3D...';
@@ -228,7 +194,6 @@ export function mountModelViewer(container: HTMLElement, modelUrl = '/234.glb'):
 				if (mode === 'interior') {
 					setupInterior();
 				} else {
-					tintExterior(current);
 					camera.fov = 35;
 					frameCamera();
 				}
